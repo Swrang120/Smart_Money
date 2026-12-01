@@ -9,7 +9,7 @@ create table if not exists public.jadupe_payment_intents (
   amount numeric(12,2) not null,
   payment_link text not null,
   status text not null default 'initiated',
-  payment_request_id bigint null references public.payment_requests(id) on delete set null,
+  payment_request_id integer null references public.payment_requests(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
