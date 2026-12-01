@@ -3200,7 +3200,7 @@ function normalizePaymentIdentifier(value){
 function paymentMatchesIdentifier(payment, identifier){
     const target = normalizePaymentIdentifier(identifier);
     if(!target || !payment) return false;
-    return [payment.id, payment.payment_id, payment.transaction_id].some(value =>
+    return [payment.id, payment.payment_id, payment.transaction_id, payment.jadupe_txn_id].some(value =>
         normalizePaymentIdentifier(value) === target
     );
 }
@@ -3210,7 +3210,8 @@ function getPaymentRecordKey(payment){
     const candidates = [
         ["id", payment.id],
         ["payment_id", payment.payment_id],
-        ["transaction_id", payment.transaction_id]
+        ["transaction_id", payment.transaction_id],
+        ["jadupe_txn_id", payment.jadupe_txn_id]
     ];
     for(const [field, value] of candidates){
         if(normalizePaymentIdentifier(value)){
@@ -3229,7 +3230,7 @@ async function getPaymentRequestByIdentifier(identifier){
     );
     if(cachedPayment) return cachedPayment;
 
-    for(const field of ["id", "payment_id", "transaction_id"]){
+    for(const field of ["id", "payment_id", "transaction_id", "jadupe_txn_id"]){
         try{
             const { data, error } = await supabaseClient
                 .from("payment_requests")
@@ -4034,8 +4035,7 @@ async function repairApprovedBuyerAccounts(){
         );
 
         for(const payment of approved){
-            const paymentId = Number(payment.id || payment.razorpay_payment_id ||
-                            payment.payment_id || 0);
+            const paymentId = Number(payment.id || payment.payment_id || 0);
             if(!Number.isInteger(paymentId) || paymentId <= 0) continue;
 
             const { data, error } = await supabaseClient.functions.invoke(
