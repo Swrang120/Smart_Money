@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Smart Money - Complete Payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Poppins,sans-serif}body{margin:0;padding:16px;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#f1f5f9;color:#1e293b}.card{width:100%;max-width:500px;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 20px 60px #0f172a1f}.brand{text-align:center;font-size:12px;font-weight:800;letter-spacing:2px;color:#7c3aed}h2{text-align:center;margin:6px 0;font-size:22px;color:#111827}#sub{text-align:center;color:#64748b;font-size:13px}.price{width:max-content;margin:15px auto;padding:8px 18px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:25px;font-weight:800}.title{margin:18px 0 10px;font-size:13px;font-weight:800}.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method{position:relative;border:1.5px solid #e2e8f0;background:#fff;border-radius:14px;padding:12px 7px;cursor:pointer}.method.active{border-color:#7c3aed;background:#faf5ff}.method img{width:32px;height:32px;display:block;object-fit:contain;margin:auto;border-radius:7px}.method b,.method small{display:block;text-align:center}.method b{font-size:11px;margin-top:4px}.method small{font-size:8px;color:#94a3b8;word-break:break-all}.tick{display:none;position:absolute;right:7px;top:6px;width:18px;height:18px;border-radius:50%;background:#7c3aed;color:#fff;font-size:11px;align-items:center;justify-content:center}.active .tick{display:flex}.paybox,.guide,.warning,.preview,.checks{margin-top:16px;padding:15px;border-radius:16px;border:1px solid #e9d5ff;background:#faf5ff;text-align:center}.selected{font-weight:800;font-size:17px;margin:7px 0;display:flex;justify-content:center;gap:7px;align-items:center}.selected img{width:25px;height:25px;object-fit:contain}.qr{width:220px;height:220px;object-fit:contain;background:#fff;border:2px dashed #cbd5e1;border-radius:14px;padding:6px;display:block;margin:10px auto}.upiLabel{font-size:10px;color:#94a3b8;font-weight:700}.upi{margin-top:4px;background:#fff;border:1px solid #e2e8f0;padding:11px;border-radius:11px;font-size:12px;font-weight:700;word-break:break-all}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.smallbtn,.submit{border:0;border-radius:11px;padding:12px;font-weight:800;cursor:pointer}.smallbtn{background:#ede9fe;color:#6d28d9}.paynow{background:linear-gradient(135deg,#16a34a,#047857);color:#fff}.guide{background:#eff6ff;border-color:#bfdbfe;text-align:left}.guide b{color:#1d4ed8}.guide ul{margin:8px 0 0;padding-left:18px;font-size:11px;line-height:1.8}.warning{background:#fff7ed;border-color:#fed7aa;text-align:left}.warning b{color:#92400e}.warning p{margin:5px 0 0;font-size:11px;line-height:1.6;color:#78350f}.group{margin-top:17px}.group label{display:block;margin-bottom:7px;font-size:12px;font-weight:700}.input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid #cbd5e1;font-size:13px}.input:focus{outline:0;border-color:#8b5cf6}.input.valid{border-color:#10b981}.input.invalid{border-color:#ef4444}.hint{margin-top:5px;font-size:10px;color:#94a3b8}.status{display:none;margin-top:7px;padding:8px 10px;border-radius:8px;font-size:11px}.status.show{display:block}.err{background:#fef2f2;color:#b91c1c}.ok{background:#ecfdf5;color:#047857}.info{background:#eff6ff;color:#1d4ed8}.preview,.checks{display:none;background:#f8fafc;border-color:#e2e8f0;text-align:left}.preview.show,.checks.show{display:block}.preview img{display:block;max-width:100%;max-height:560px;margin:auto;border-radius:8px}.previewWrap{padding:8px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;text-align:center}.check{display:flex;gap:7px;align-items:center;font-size:10px;margin:7px 0;color:#64748b}.circle{width:18px;height:18px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:800}.done{background:#d1fae5;color:#047857}.failed{background:#fee2e2;color:#b91c1c}.submit{width:100%;margin-top:16px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-size:14px}.submit:disabled{opacity:.65}.success{display:none;margin-top:15px;padding:14px;border-radius:13px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;text-align:center;font-size:12px;line-height:1.7}.success.show{display:block}.note{text-align:center;margin-top:13px;color:#94a3b8;font-size:10px}@media(max-width:480px){body{padding:10px}.card{padding:18px}.qr{width:200px;height:200px}}
+
+#thankYouOverlay{display:none;position:fixed;inset:0;z-index:99999;background:#0f172a99;align-items:center;justify-content:center;padding:18px}
+#thankYouOverlay.show{display:flex;animation:tyFade .25s ease-out}
+#thankYouCard{position:relative;overflow:hidden;width:min(420px,100%);padding:30px 22px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 25px 80px #0004;animation:tyPop .45s cubic-bezier(.2,.8,.2,1)}
+#tyCheck{width:76px;height:76px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#dcfce7;color:#15803d;font-size:42px;font-weight:800;animation:tyCheck .55s ease-out}
+#thankYouCard h2{color:#14532d;margin:8px 0;font-size:24px}#thankYouCard p{font-size:13px;line-height:1.7;color:#475569}
+#tyClose{margin-top:12px;border:0;border-radius:12px;padding:12px 24px;background:#15803d;color:white;font-weight:800;min-width:150px}
+.tyConfetti{position:absolute;top:-15px;width:8px;height:13px;border-radius:2px;animation:tyFall 1.8s linear forwards;pointer-events:none}
+@keyframes tyFade{from{opacity:0}to{opacity:1}}@keyframes tyPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes tyCheck{0%{transform:scale(.3) rotate(-35deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}@keyframes tyFall{to{transform:translateY(470px) rotate(620deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#thankYouOverlay.show,#thankYouCard,#tyCheck,.tyConfetti{animation:none}}
+
+/* Premium manual-payment experience */
+body{background:radial-gradient(circle at 12% 8%,rgba(245,190,82,.16),transparent 32%),radial-gradient(circle at 90% 90%,rgba(124,58,237,.12),transparent 34%),linear-gradient(145deg,#080d1c,#111a2e 55%,#17132b);color:#e5e7eb}
+.card{max-width:540px;background:linear-gradient(155deg,rgba(20,29,49,.98),rgba(12,19,35,.98));border:1px solid rgba(230,190,105,.28);box-shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06);color:#f8fafc}
+.brand{color:#e9bd69;letter-spacing:3px}
+h2{color:#fff;font-size:24px}
+#sub{color:#aab5c8}
+.price{background:linear-gradient(135deg,#fff4d6,#f4d58d);border:1px solid #e8c878;color:#4b3510;box-shadow:0 8px 25px rgba(234,190,98,.16)}
+.manual-payment{display:block!important;margin-top:20px;padding:17px;border:1px solid rgba(226,190,112,.2);border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.title{color:#f6d994;font-size:13px;letter-spacing:.2px}
+.method{background:#111c31;border:1px solid #334155;color:#f8fafc;min-height:92px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.method:hover{transform:translateY(-2px);border-color:#d6ad5c}
+.method.active{border-color:#e6bd68;background:linear-gradient(145deg,rgba(234,190,98,.16),rgba(124,58,237,.1));box-shadow:0 0 0 2px rgba(230,189,104,.1)}
+.method small{color:#aab5c8;font-size:9px}
+.tick{background:#c99a3c;color:#171717}
+.paybox{background:linear-gradient(145deg,#17243b,#111a2d);border-color:rgba(230,190,104,.3);color:#f8fafc}
+.paybox>div:first-child{color:#b9c5d8!important}
+.selected{color:#f7d98f}
+.upiLabel{color:#aab5c8}
+.upi{background:#0b1426;border:1px solid #46536a;color:#f8fafc;font-size:13px;letter-spacing:.2px}
+.qr{border:2px solid #e2c47e;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.smallbtn{background:#27344d;color:#f7dda1;border:1px solid rgba(226,190,112,.25)}
+.paynow{background:linear-gradient(135deg,#d9ad55,#a97823);color:#171717}
+.guide{background:#101f35;border-color:#29476b;color:#dce8f7}
+.guide b{color:#8dc8ff}
+.guide ul{color:#c4d1e2}
+.warning{background:#2a2115;border-color:#8c642b}
+.warning b{color:#f5cf83}
+.warning p{color:#ead8b4}
+.group label{color:#e6d3a8}
+.input{background:#0b1426;border-color:#394960;color:#fff}
+.input::placeholder{color:#75849b}
+.input:focus{border-color:#d6ad5c;box-shadow:0 0 0 3px rgba(214,173,92,.12)}
+.hint{color:#9aa9bf}
+.preview,.checks{background:#111d31;border-color:#3b4b64;color:#edf2f7}
+.previewWrap{background:#0b1426;border-color:#46536a}
+.submit{background:linear-gradient(135deg,#e6c477,#b9852e);color:#171717;box-shadow:0 10px 24px rgba(185,133,46,.2)}
+.submit:disabled{opacity:.6}
+.success{background:#102b25;border-color:#26775a;color:#a7f3d0}
+.note{color:#9aa9bf}
+.review-banner{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:13px;border:1px solid rgba(226,190,112,.28);border-radius:14px;background:linear-gradient(110deg,rgba(230,190,104,.13),rgba(124,58,237,.08));text-align:left}
+.review-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:#e8c879;color:#20202a;font-weight:900}
+.review-banner strong,.review-banner small{display:block}
+.review-banner strong{font-size:12px;color:#f5d995}
+.review-banner small{font-size:10px;line-height:1.5;color:#b7c4d7;margin-top:2px}
+.review-badge{margin-left:auto;white-space:nowrap;font-size:8px;font-weight:800;letter-spacing:.7px;color:#f5d995;border:1px solid rgba(245,217,149,.35);border-radius:999px;padding:6px 8px}
+@media(max-width:480px){.card{padding:16px}.manual-payment{padding:12px}.review-banner{align-items:flex-start}.review-badge{font-size:7px;padding:5px}}
+
+/* Refined premium app UI — restrained color, crisp surfaces, no neon glow */
+body{
+ background:#edf0f4!important;color:#182235!important;
+ padding:22px 16px!important;align-items:flex-start!important;
+}
+.card{
+ width:min(100%,500px)!important;max-width:500px!important;
+ margin:28px auto!important;padding:26px!important;
+ background:#fff!important;color:#182235!important;
+ border:1px solid #dce2ea!important;border-radius:26px!important;
+ box-shadow:0 16px 44px rgba(20,32,52,.10)!important;
+}
+.brand{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;color:#17243a!important;letter-spacing:1.8px!important;font-size:12px!important;margin:2px 0 12px!important}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#172b45;color:#f0d28d;font-size:13px;font-weight:800;letter-spacing:-.5px;border:1px solid #d5b66f}
+.brand-name{font-weight:800;letter-spacing:2.4px}
+h2{color:#17243a!important;font-size:24px!important;letter-spacing:-.5px!important}
+#sub{color:#748096!important;line-height:1.55!important;font-size:12px!important}
+.price{background:#f8f1df!important;border:1px solid #e6d4a8!important;color:#75551c!important;box-shadow:none!important;font-size:24px!important;padding:8px 22px!important}
+.manual-payment{background:#f8fafc!important;border:1px solid #e1e6ed!important;border-radius:20px!important;padding:18px!important}
+.review-banner{background:#f3f6fa!important;border:1px solid #dfe5ed!important;border-radius:14px!important}
+.review-icon{background:#19324f!important;color:#f4d58d!important;border-radius:9px!important}
+.review-banner strong{color:#20344f!important;font-size:12px!important}
+.review-banner small{color:#77849a!important}
+.review-badge{color:#284361!important;background:#e9eff5!important;border:1px solid #d4dee8!important;font-size:8px!important}
+.title{color:#304761!important;font-size:12px!important;letter-spacing:.25px!important;margin:20px 0 10px!important}
+.method{background:#fff!important;color:#1e2b40!important;border:1px solid #dce3eb!important;border-radius:14px!important;min-height:92px!important;box-shadow:none!important}
+.method:hover{transform:translateY(-1px)!important;border-color:#b99a5c!important}
+.method.active{background:#f8f4e9!important;border:1.5px solid #c6a45e!important;box-shadow:inset 0 0 0 1px rgba(198,164,94,.12)!important}
+.method b{font-size:11px!important;color:#20334d!important}
+.method small{color:#8290a3!important}
+.tick{background:#c4a15d!important;color:#fff!important}
+.paybox{background:#fff!important;border:1px solid #dce3eb!important;border-radius:17px!important;color:#1c2c42!important}
+.paybox>div:first-child{color:#718097!important}
+.selected{color:#203b5a!important;font-size:16px!important}
+.qr{width:208px!important;height:208px!important;border:1px solid #d7dee7!important;border-radius:13px!important;box-shadow:0 4px 14px rgba(26,43,66,.08)!important;padding:7px!important}
+.upiLabel{color:#7d899a!important}
+.upi{background:#f7f9fc!important;border:1px solid #dce3eb!important;color:#20334d!important;border-radius:10px!important}
+.smallbtn{background:#edf1f6!important;color:#29415e!important;border:1px solid #dce3eb!important}
+.paynow{background:#203b5a!important;color:#fff!important;border:1px solid #203b5a!important}
+.guide{background:#f1f6fb!important;border:1px solid #dce7f1!important;border-radius:14px!important;color:#53657c!important}
+.guide b{color:#24496e!important}
+.guide ul{color:#66778d!important}
+.warning{background:#fbf7ed!important;border:1px solid #eadbb8!important;border-radius:14px!important}
+.warning b{color:#866323!important}
+.warning p{color:#786b4e!important}
+.group label{color:#334861!important}
+.input{background:#fff!important;border:1px solid #d7dfe8!important;color:#1d2d43!important;border-radius:10px!important}
+.input::placeholder{color:#98a3b2!important}
+.input:focus{border-color:#b99a5c!important;box-shadow:0 0 0 3px rgba(185,154,92,.12)!important}
+.hint{color:#8491a2!important}
+.preview,.checks{background:#f7f9fc!important;border:1px solid #dce3eb!important;color:#273b55!important}
+.previewWrap{background:#fff!important;border:1px solid #dce3eb!important}
+.submit{background:#203b5a!important;color:#fff!important;border:1px solid #203b5a!important;border-radius:12px!important;box-shadow:none!important;min-height:48px!important}
+.submit:hover{background:#294b70!important}
+.success{background:#edf7f2!important;border-color:#c9e5d6!important;color:#236447!important}
+.note{color:#8995a5!important}
+#thankYouCard{background:#fff!important}
+#thankYouCard h2{color:#203b5a!important}
+#tyCheck{background:#e7f3ec!important;color:#28724e!important}
+#tyClose{background:#203b5a!important}
+@media(max-width:480px){
+ body{padding:12px!important}
+ .card{margin:10px auto!important;padding:18px!important;border-radius:22px!important}
+ .manual-payment{padding:13px!important}
+ .qr{width:190px!important;height:190px!important}
+ .review-banner{gap:8px!important}
+ .review-badge{padding:5px 6px!important}
+}
+
+
+/* SMART MONEY — Fintech deposit screen v3 */
+body{
+  min-height:100svh!important;display:block!important;padding:24px 14px 40px!important;
+  background:#f1f3f6!important;color:#17263a!important;
+}
+.card{
+  width:min(100%,520px)!important;max-width:520px!important;margin:18px auto!important;
+  padding:25px!important;background:#fff!important;color:#17263a!important;
+  border:1px solid #e4e8ee!important;border-radius:24px!important;
+  box-shadow:0 18px 55px rgba(22,39,61,.09)!important;
+}
+.brand{
+  justify-content:flex-start!important;text-align:left!important;margin:0 0 20px!important;
+  color:#203b5b!important;gap:11px!important;letter-spacing:2px!important;
+}
+.brand-mark{
+  width:42px!important;height:42px!important;border-radius:13px!important;
+  background:#183653!important;color:#f1d69b!important;border:0!important;
+  font-size:14px!important;box-shadow:0 5px 12px rgba(24,54,83,.15)!important;
+}
+.brand-name{font-size:12px!important;letter-spacing:2.2px!important}
+h2{text-align:left!important;margin:0!important;color:#172b43!important;font-size:25px!important;font-weight:800!important;letter-spacing:-.8px!important}
+#sub{text-align:left!important;margin-top:6px!important;color:#7c8999!important;font-size:12px!important;line-height:1.6!important}
+.price{
+  display:block!important;width:100%!important;margin:19px 0 20px!important;padding:17px 18px 16px 18px!important;
+  border:0!important;border-radius:17px!important;background:#193956!important;color:#fff!important;
+  text-align:left!important;font-size:29px!important;line-height:1.15!important;
+  box-shadow:none!important;position:relative!important;
+}
+.price:before{content:"TOTAL AMOUNT";display:block;margin-bottom:7px;color:#c4d2df;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.price:after{content:"INR  •  Secure checkout";display:block;margin-top:7px;color:#d9c18f;font-size:10px;font-weight:500;letter-spacing:.35px}
+.manual-payment{
+  margin-top:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+}
+.review-banner{
+  margin:0 0 22px!important;padding:12px 13px!important;border-radius:12px!important;
+  border:1px solid #e2e9ef!important;background:#f5f8fa!important;gap:10px!important;
+}
+.review-icon{width:32px!important;height:32px!important;flex-basis:32px!important;background:#e5edf3!important;color:#315776!important}
+.review-banner strong{color:#294864!important;font-size:11px!important}
+.review-banner small{color:#7c8b9a!important;font-size:9px!important}
+.review-badge{background:#eaf0f5!important;color:#31516e!important;border:1px solid #d8e2eb!important;font-size:8px!important}
+.title{
+  color:#233c56!important;font-size:12px!important;font-weight:800!important;
+  margin:21px 0 11px!important;letter-spacing:.2px!important;
+}
+.methods{gap:9px!important}
+.method{
+  min-height:94px!important;padding:13px 9px!important;background:#fff!important;
+  border:1px solid #e1e7ed!important;border-radius:15px!important;color:#1d3046!important;
+  box-shadow:0 2px 6px rgba(25,46,68,.025)!important;
+}
+.method.active{
+  background:#f6f8fa!important;border:1.5px solid #b99b60!important;
+  box-shadow:inset 0 0 0 1px rgba(185,155,96,.12)!important;
+}
+.method img{width:34px!important;height:34px!important}
+.method b{font-size:11px!important;color:#20364e!important}
+.method small{font-size:8px!important;color:#8794a3!important}
+.tick{background:#b99758!important;color:#fff!important}
+.paybox{
+  margin-top:17px!important;padding:17px!important;text-align:center!important;
+  border:1px solid #e1e7ed!important;border-radius:18px!important;
+  background:#f7f9fb!important;color:#1c3047!important;
+}
+.paybox>div:first-child{color:#77879a!important;font-size:10px!important;letter-spacing:.25px!important}
+.selected{color:#203e5c!important;font-size:15px!important;margin:10px 0 12px!important}
+.qr{
+  width:202px!important;height:202px!important;margin:12px auto 15px!important;
+  padding:8px!important;border:1px solid #dce3e9!important;border-radius:13px!important;
+  background:#fff!important;box-shadow:0 5px 16px rgba(29,51,74,.06)!important;
+}
+.upiLabel{color:#7c8a9a!important;font-size:9px!important;letter-spacing:1px!important}
+.upi{
+  background:#fff!important;color:#1c3854!important;border:1px solid #dce4eb!important;
+  border-radius:10px!important;padding:12px!important;font-size:12px!important;
+}
+.row{gap:8px!important;margin-top:10px!important}
+.smallbtn{background:#e9eef3!important;color:#29435f!important;border:1px solid #dce4eb!important;padding:12px 8px!important}
+.paynow{background:#1d3d5b!important;color:#fff!important;border:1px solid #1d3d5b!important}
+.guide{
+  background:#f2f6fa!important;border:1px solid #e0e8ef!important;border-radius:13px!important;
+  color:#5d6f82!important;padding:13px!important;text-align:left!important;
+}
+.guide b{color:#2b4b6a!important;font-size:11px!important}
+.guide ul{color:#65778a!important;font-size:10px!important;line-height:1.75!important}
+.warning{
+  background:#fbf7ed!important;border:1px solid #eee2c5!important;border-radius:13px!important;
+  padding:13px!important;text-align:left!important;
+}
+.warning b{color:#8a6828!important;font-size:11px!important}
+.warning p{color:#796d53!important;font-size:10px!important;line-height:1.65!important}
+.group{margin-top:18px!important}
+.group label{color:#30465e!important;font-size:11px!important;font-weight:700!important}
+.input{
+  background:#fff!important;color:#20364e!important;border:1px solid #dce3ea!important;
+  border-radius:11px!important;padding:13px!important;font-size:12px!important;
+}
+.input:focus{border-color:#9e8657!important;box-shadow:0 0 0 3px rgba(158,134,87,.10)!important}
+.input::placeholder{color:#a0aab5!important}
+.hint{color:#8996a5!important;font-size:9px!important;line-height:1.5!important}
+.status{border-radius:9px!important}
+.preview,.checks{background:#f7f9fb!important;border:1px solid #e1e7ed!important;color:#29415a!important}
+.previewWrap{background:#fff!important;border:1px solid #dce4eb!important}
+.submit{
+  margin-top:19px!important;min-height:49px!important;border-radius:12px!important;
+  background:#1d3d5b!important;color:#fff!important;font-size:13px!important;
+  letter-spacing:.15px!important;box-shadow:0 6px 14px rgba(29,61,91,.12)!important;
+}
+.submit:hover{background:#284d70!important}
+.success{background:#eef7f1!important;border-color:#d1e9da!important;color:#276445!important}
+.note{color:#9aa4af!important;font-size:9px!important;margin-top:15px!important}
+#thankYouCard h2{text-align:center!important}
+@media(max-width:480px){
+ body{padding:10px 10px 28px!important}
+ .card{margin:8px auto!important;padding:19px!important;border-radius:21px!important}
+ .brand{margin-bottom:17px!important}
+ .price{padding:15px!important;font-size:27px!important}
+ .manual-payment{padding:0!important}
+ .qr{width:190px!important;height:190px!important}
+ .review-banner{gap:7px!important;padding:10px!important}
+ .review-badge{font-size:7px!important;padding:5px 6px!important}
+}
+
+
+/* Responsive desktop + mobile layout correction */
+@media (min-width: 900px) {
+  body{
+    display:block!important; min-height:100vh!important; padding:42px 28px 64px!important;
+    background:#eef2f6!important;
+  }
+  .card{
+    width:min(100%,1120px)!important; max-width:1120px!important;
+    margin:12px auto!important; padding:38px 42px!important;
+    border-radius:28px!important; box-shadow:0 22px 70px rgba(20,39,61,.11)!important;
+  }
+  .brand{justify-content:flex-start!important;margin-bottom:24px!important}
+  .brand-mark{
+    width:46px!important;height:46px!important;border-radius:50%!important;
+    background:#173b59!important;color:#e9d29b!important;
+    border:2px solid #c7a968!important;box-shadow:none!important;
+    font-size:0!important;position:relative!important;
+  }
+  .brand-mark:before{
+    content:"S";font-family:Georgia,serif;font-size:25px;font-weight:700;
+    color:#f0dcae;line-height:1;
+  }
+  .brand-name{font-size:13px!important;letter-spacing:3px!important}
+  h2{font-size:32px!important;margin-top:2px!important}
+  #sub{font-size:13px!important;max-width:680px}
+  .price{max-width:100%!important;padding:19px 22px!important;font-size:31px!important}
+  .manual-payment{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:
+      "review review"
+      "step methods"
+      "paybox paybox"
+      "guide warning"
+      "form form";
+    gap:0 22px!important;align-items:start!important;
+  }
+  .review-banner{grid-area:review!important}
+  .manual-payment>.title{grid-area:step!important;align-self:end!important}
+  .methods{grid-area:methods!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .method{min-height:112px!important}
+  .method img{width:38px!important;height:38px!important}
+  .paybox{grid-area:paybox!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-areas:
+    "caption selected" "qr qr" "label label" "upi upi" "buttons buttons";
+    align-items:center!important;max-width:100%!important;padding:24px!important;margin-top:20px!important}
+  .paybox>div:first-child{grid-area:caption!important;text-align:left!important;font-size:12px!important}
+  .selected{grid-area:selected!important;justify-content:flex-end!important}
+  .qr{grid-area:qr!important;width:230px!important;height:230px!important}
+  .upiLabel{grid-area:label!important}
+  .upi{grid-area:upi!important;max-width:520px!important;width:100%!important;justify-self:center!important}
+  .row{grid-area:buttons!important;max-width:520px!important;width:100%!important;justify-self:center!important}
+  .guide{grid-area:guide!important;min-height:100%!important;margin-top:18px!important;padding:18px!important}
+  .warning{grid-area:warning!important;min-height:100%!important;margin-top:18px!important;padding:18px!important}
+  #form{grid-area:form!important;display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:22px!important;align-items:start!important;margin-top:20px!important;padding:20px!important;background:#f8fafc!important;border:1px solid #e2e8ef!important;border-radius:17px!important}
+  #form .group:first-child{grid-column:1!important}
+  #form .group:nth-child(2){grid-column:2!important;grid-row:1 / span 2!important}
+  #form #checks{grid-column:1!important}
+  #form .submit{grid-column:1 / -1!important}
+  .input{font-size:13px!important}
+  .note{font-size:10px!important}
+}
+@media (min-width: 1400px) {
+  .card{width:min(100%,1220px)!important;max-width:1220px!important;padding:44px 52px!important}
+  h2{font-size:35px!important}
+  .qr{width:250px!important;height:250px!important}
+}
+@media (max-width: 899px) {
+  body{display:block!important;min-height:100svh!important;padding:12px 10px 28px!important}
+  .card{width:100%!important;max-width:540px!important;margin:8px auto!important}
+  .brand-mark{width:40px!important;height:40px!important;border-radius:13px!important}
+  .methods{grid-template-columns:1fr 1fr!important}
+  .paybox{display:block!important}
+  #form{display:block!important}
+}
+
+
+/* Smart Money branded payment feedback — replaces browser alert dialogs */
+#paymentNoticeOverlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,20,34,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+#paymentNoticeOverlay.show{display:flex;animation:noticeFade .18s ease-out}
+#paymentNoticeCard{width:min(440px,100%);padding:25px 23px 21px;border-radius:22px;background:#fff;border:1px solid #e1e7ee;box-shadow:0 28px 90px rgba(10,24,42,.28);color:#1c3047;text-align:left;animation:noticePop .25s ease-out}
+#paymentNoticeBrand{display:flex;align-items:center;gap:9px;margin-bottom:18px;font-size:10px;font-weight:800;letter-spacing:2px;color:#294762}
+#paymentNoticeMark{width:34px;height:34px;border-radius:11px;background:#193956;color:#f0d79f;display:grid;place-items:center;font-family:Georgia,serif;font-size:17px;letter-spacing:0}
+#paymentNoticeIcon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fff4dc;color:#94691d;font-size:24px;margin-bottom:13px}
+#paymentNoticeTitle{font-size:20px;font-weight:800;line-height:1.3;color:#1b3048;margin:0 0 8px}
+#paymentNoticeText{font-size:12px;line-height:1.75;color:#627286;margin:0}
+#paymentNoticeHint{margin-top:13px;padding:11px 12px;border-radius:11px;background:#f3f6f9;border:1px solid #e3e9ef;color:#53677d;font-size:10px;line-height:1.6}
+#paymentNoticeClose{width:100%;margin-top:18px;border:0;border-radius:11px;padding:13px;background:#1d3d5b;color:#fff;font-weight:800;font-size:12px}
+#paymentNoticeClose:focus-visible{outline:3px solid #c9a65f;outline-offset:3px}
+@keyframes noticeFade{from{opacity:0}to{opacity:1}}@keyframes noticePop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#paymentNoticeOverlay.show,#paymentNoticeCard{animation:none}}
+
+
+/* Premium refresh requested: shared homepage identity + refined payment controls */
+.brand{justify-content:flex-start!important;text-align:left!important;margin:0 0 20px!important;gap:11px!important;color:#203b5b!important;letter-spacing:2px!important}
+.brand-mark{width:42px!important;height:42px!important;flex:0 0 42px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#173b59!important;color:#f0dcae!important;border:2px solid #c7a968!important;font-family:Georgia,serif!important;font-size:23px!important;font-weight:700!important;box-shadow:none!important}
+.brand-name{font-size:12px!important;letter-spacing:3px!important;font-weight:800!important;color:#203b5b!important}
+.payment-brand-image{display:block;width:min(245px,70vw);height:58px;object-fit:contain;object-position:left center}
+.payment-brand-image[hidden]{display:none!important}
+#paymentBrand.logo-loaded .brand-mark,#paymentBrand.logo-loaded .brand-name{display:none!important}
+.price{
+ background:linear-gradient(115deg,#244d70 0%,#315f83 58%,#3d6e8c 100%)!important;
+ color:#fff!important;border:1px solid #6f91a9!important;
+ box-shadow:0 10px 24px rgba(31,69,101,.16)!important;
+}
+.price:before{color:#e0eaf1!important}
+.price:after{color:#f4dfb2!important}
+.methods{gap:10px!important}
+.method{
+ min-height:108px!important;padding:14px 9px!important;border-radius:17px!important;
+ border:1px solid #d9e2eb!important;background:linear-gradient(180deg,#fff,#f7f9fc)!important;
+ box-shadow:0 5px 15px rgba(29,51,74,.055)!important;
+}
+.method img{
+ width:40px!important;height:40px!important;padding:5px!important;
+ border-radius:12px!important;background:#fff!important;
+ border:1px solid #e7ebf0!important;box-shadow:0 3px 9px rgba(25,45,67,.08)!important;
+}
+.method b{margin-top:7px!important;font-size:11px!important;font-weight:800!important}
+.method small{margin-top:3px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important}
+.method.active{
+ background:linear-gradient(145deg,#fffaf0,#f5f7fa)!important;
+ border:1.5px solid #c5a45e!important;
+ box-shadow:0 0 0 3px rgba(197,164,94,.12),0 8px 18px rgba(31,52,75,.07)!important;
+}
+.tick{width:20px!important;height:20px!important;right:8px!important;top:8px!important;box-shadow:0 2px 6px rgba(0,0,0,.12)!important}
+.price{letter-spacing:-.5px!important}
+.row{gap:10px!important;margin-top:14px!important}
+.smallbtn{
+ min-height:48px!important;border-radius:13px!important;padding:12px 10px!important;
+ font-size:12px!important;font-weight:800!important;letter-spacing:.1px!important;
+ background:linear-gradient(180deg,#f0f4f8,#e7edf3)!important;color:#29445f!important;
+ border:1px solid #d5dfe8!important;box-shadow:0 4px 10px rgba(31,55,79,.06)!important;
+ transition:transform .18s ease,box-shadow .18s ease!important;
+}
+.smallbtn:active{transform:translateY(1px)!important}
+.paynow{
+ background:linear-gradient(135deg,#315f83,#1d3d5b)!important;color:#fff!important;
+ border:1px solid #244a6b!important;box-shadow:0 7px 16px rgba(29,61,91,.18)!important;
+}
+.group{
+ padding:16px!important;margin-top:16px!important;border:1px solid #e1e7ed!important;
+ border-radius:16px!important;background:linear-gradient(180deg,#fff,#f8fafc)!important;
+ box-shadow:0 5px 16px rgba(28,48,70,.045)!important;
+}
+.group label{display:flex!important;align-items:center!important;gap:7px!important;color:#29445f!important;font-size:12px!important;font-weight:800!important}
+.input{
+ min-height:48px!important;padding:13px 14px!important;border:1px solid #d3dde7!important;
+ border-radius:12px!important;background:#fff!important;color:#1d3046!important;
+ box-shadow:inset 0 1px 2px rgba(20,40,60,.025)!important;font-size:13px!important;
+}
+.input.valid{border-color:#68b58e!important;background:#fbfffc!important}
+#file{padding:9px!important;background:#f8fafc!important;border:1px dashed #b9c8d7!important}
+#file::file-selector-button{
+ margin-right:10px;padding:9px 12px;border:0;border-radius:9px;
+ background:#e7eef5;color:#294b6a;font:700 11px Poppins,sans-serif;cursor:pointer;
+}
+#file:focus-visible,.input:focus-visible,.smallbtn:focus-visible{outline:3px solid rgba(185,154,92,.25)!important;outline-offset:2px!important}
+.hint{font-size:10px!important;line-height:1.55!important}
+.preview,.checks{border-radius:14px!important;padding:14px!important}
+.previewWrap{padding:10px!important;border-radius:13px!important}
+.preview img{max-height:440px!important;border-radius:10px!important}
+@media(max-width:600px){
+ .brand{margin-bottom:17px!important}
+ .payment-brand-image{height:50px;max-width:70vw}
+ .price{padding:16px!important;font-size:29px!important}
+ .method{min-height:104px!important;padding:12px 7px!important}
+ .method img{width:38px!important;height:38px!important}
+ .group{padding:13px!important}
+ .row{gap:8px!important}
+ .smallbtn{font-size:11px!important;padding:11px 6px!important}
+}
+
+
+/* PREMIUM PAYMENT UI V2 — explicit selectors for every requested control */
+#price{
+ width:100%!important;max-width:100%!important;margin:18px 0!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;min-height:88px!important;padding:17px 20px!important;
+ border-radius:17px!important;border:1px solid #8db5d0!important;
+ background:linear-gradient(120deg,#2f6f9d 0%,#347fa8 52%,#4b91ad 100%)!important;
+ color:#fff!important;box-shadow:0 9px 22px rgba(36,103,148,.20)!important;
+ text-shadow:none!important;font-size:30px!important;letter-spacing:-.5px!important;
+}
+#price:before{content:"TOTAL AMOUNT";display:block;margin-bottom:5px;color:#e4f2fa;font-size:9px;letter-spacing:1.5px;font-weight:800}
+#price:after{content:"INR • SECURE CHECKOUT";display:block;margin-top:5px;color:#e1edf5;font-size:9px;letter-spacing:.3px;font-weight:500}
+#manualPayment .methods{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+#manualPayment .method{
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;min-width:0!important;min-height:112px!important;padding:13px 5px 11px!important;
+ border:1px solid #d9e3ec!important;border-radius:17px!important;
+ background:linear-gradient(155deg,#fff 0%,#f3f7fb 100%)!important;
+ box-shadow:0 6px 15px rgba(29,57,82,.07)!important;
+}
+#manualPayment .method img{
+ width:42px!important;height:42px!important;object-fit:contain!important;padding:8px!important;
+ border-radius:14px!important;background:#fff!important;border:1px solid #e3eaf0!important;
+ box-shadow:0 3px 9px rgba(25,48,70,.10)!important;
+}
+#manualPayment .method[data-method="Super Money"] img{background:#f0edff!important;border-color:#d8d0ff!important}
+#manualPayment .method[data-method="PhonePe"] img{background:#f5edff!important;border-color:#e4d4ff!important}
+#manualPayment .method[data-method="Google Pay"] img{background:#f2f7ff!important;border-color:#d8e5f7!important}
+#manualPayment .method[data-method="BharatPe"] img{background:#eaf9fa!important;border-color:#cdebed!important}
+#manualPayment .method b{margin-top:8px!important;color:#203b55!important;font-size:11px!important;font-weight:800!important}
+#manualPayment .method small{display:block!important;max-width:100%!important;margin-top:4px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#78899a!important;font-size:7px!important}
+#manualPayment .method.active{
+ border:1.5px solid #c4a15b!important;background:linear-gradient(145deg,#fffaf0,#f4f7fa)!important;
+ box-shadow:0 0 0 3px rgba(196,161,91,.13),0 8px 17px rgba(29,57,82,.08)!important;
+}
+#manualPayment .method .tick{background:#b48b42!important;color:#fff!important}
+#manualPayment .paybox{background:linear-gradient(145deg,#f8fafc,#eef3f8)!important;border:1px solid #dfe7ef!important}
+#manualPayment .row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:14px!important}
+#manualPayment .smallbtn{
+ min-height:49px!important;border-radius:13px!important;padding:12px 9px!important;
+ border:1px solid #d3dfe9!important;background:linear-gradient(180deg,#f5f8fb,#e5edf4)!important;
+ color:#294966!important;font-size:12px!important;font-weight:800!important;
+ box-shadow:0 5px 13px rgba(32,65,94,.09)!important;
+}
+#manualPayment .smallbtn.paynow{
+ border:1px solid #285477!important;background:linear-gradient(135deg,#397da7,#1e4d70)!important;
+ color:#fff!important;box-shadow:0 7px 16px rgba(31,78,112,.22)!important;
+}
+#manualPayment #form{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:15px 18px!important;padding:17px!important;margin-top:18px!important;
+ border:1px solid #dce5ed!important;border-radius:18px!important;
+ background:linear-gradient(145deg,#fff,#f5f8fb)!important;
+}
+#manualPayment #form .group{
+ min-width:0!important;margin:0!important;padding:15px!important;
+ border:1px solid #e0e8ef!important;border-radius:15px!important;
+ background:linear-gradient(180deg,#fff,#f7f9fc)!important;
+ box-shadow:0 5px 15px rgba(31,57,80,.05)!important;
+}
+#manualPayment #form .group label{display:block!important;margin-bottom:9px!important;color:#29465f!important;font-size:12px!important;font-weight:800!important}
+#manualPayment #form .input{
+ width:100%!important;min-height:48px!important;padding:12px 13px!important;
+ border:1px solid #cedbe6!important;border-radius:12px!important;
+ background:#fff!important;color:#1e344a!important;font-size:13px!important;
+ box-shadow:inset 0 1px 2px rgba(22,48,70,.03)!important;
+}
+#manualPayment #form .input:focus{outline:0!important;border-color:#4b87ae!important;box-shadow:0 0 0 3px rgba(75,135,174,.13)!important}
+#manualPayment #form #file{height:auto!important;padding:9px!important;border:1px dashed #aebfce!important;background:#f7fafc!important}
+#manualPayment #form #file::file-selector-button{
+ margin-right:9px!important;padding:9px 12px!important;border:0!important;border-radius:9px!important;
+ background:#e4edf5!important;color:#294c68!important;font-size:11px!important;font-weight:800!important;
+}
+#manualPayment #form .hint{color:#7d8fa0!important;font-size:10px!important;line-height:1.55!important}
+#manualPayment #form #checks{
+ display:block!important;grid-column:1!important;margin:0!important;padding:15px!important;
+ border:1px solid #dce8e3!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#f5fbf8,#edf7f2)!important;
+}
+#manualPayment #form #checks b{display:block!important;margin-bottom:10px!important;color:#294d40!important;font-size:12px!important}
+#manualPayment #form #checks .check{margin:8px 0!important;color:#526f65!important;font-size:10px!important}
+#manualPayment #form #preview{
+ margin-top:12px!important;padding:13px!important;border:1px solid #dce5ed!important;
+ border-radius:14px!important;background:#f7f9fc!important;
+}
+#manualPayment #form #preview b{display:block!important;margin-bottom:9px!important;color:#29465f!important}
+#manualPayment #form #preview .previewWrap{padding:9px!important;border:1px solid #dce5ed!important;border-radius:12px!important;background:#fff!important}
+#manualPayment #form #preview img{max-width:100%!important;max-height:430px!important;object-fit:contain!important;border-radius:9px!important}
+#manualPayment #form .submit{grid-column:1/-1!important;min-height:50px!important;margin:0!important;border-radius:13px!important;background:linear-gradient(135deg,#397da7,#1e4d70)!important;box-shadow:0 8px 18px rgba(31,78,112,.18)!important}
+@media(max-width:600px){
+ #price{min-height:82px!important;font-size:28px!important}
+ #manualPayment .methods{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #manualPayment .method{min-height:105px!important}
+ #manualPayment #form{grid-template-columns:minmax(0,1fr)!important;padding:12px!important}
+ #manualPayment #form .group,#manualPayment #form #checks,#manualPayment #form .submit{grid-column:1!important}
+ #manualPayment .row{gap:8px!important}
+ #manualPayment .smallbtn{font-size:11px!important}
+}
+
+
+/* Single, top-level How To Pay guide */
+.how-to-pay-trigger{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:13px 0 17px;padding:11px 16px;border:1px solid #c9d9e6;border-radius:13px;background:linear-gradient(135deg,#f7fbff,#eaf2f8);color:#245577;font-size:13px;font-weight:800;box-shadow:0 5px 14px rgba(30,70,100,.08);cursor:pointer}
+.how-to-pay-overlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:16px;background:rgba(10,26,43,.62);backdrop-filter:blur(5px)}
+.how-to-pay-overlay.open{display:flex}
+.how-to-pay-card{width:min(100%,490px);max-height:88vh;overflow:auto;padding:20px;border:1px solid #dbe5ee;border-radius:21px;background:linear-gradient(155deg,#fff,#f5f8fc);box-shadow:0 22px 65px rgba(8,27,46,.28)}
+.how-to-pay-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.how-to-pay-kicker{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8b7447}
+.how-to-pay-head h3{margin:5px 0 0;color:#1c3852;font-size:23px}
+.how-to-pay-close{width:34px;height:34px;border:0;border-radius:11px;background:#eaf0f5;color:#38546b;font-size:25px;line-height:1;cursor:pointer}
+.how-to-pay-step{display:flex;gap:12px;margin:10px 0;padding:13px;border:1px solid #e0e8ef;border-radius:14px;background:#fff}
+.how-to-pay-step>span{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#eaf2f8;color:#285a7e;font-size:11px;font-weight:900}
+.how-to-pay-step b{display:block;color:#243f58;font-size:12px}
+.how-to-pay-step p,.how-to-pay-note p{margin:5px 0 0;color:#687d8f;font-size:11px;line-height:1.6}
+.how-to-pay-note{margin-top:13px;padding:14px;border:1px solid #eadfbe;border-radius:14px;background:linear-gradient(145deg,#fffaf0,#f7f1e3)}
+.how-to-pay-note b{color:#80652c;font-size:12px}
+.how-to-pay-note p{color:#776a4d}
+.how-to-pay-done{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#397da7,#1e4d70);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+@media(max-width:480px){.how-to-pay-card{padding:16px;border-radius:18px}.how-to-pay-head h3{font-size:21px}}
+
+
+/* Persistent payment status screen */
+.tracking-panel{width:100%;max-width:520px;margin:20px auto;padding:25px;border:1px solid #dce5ed;border-radius:23px;background:linear-gradient(155deg,#fff,#f3f7fb);box-shadow:0 16px 42px rgba(25,54,80,.12);text-align:center}
+.tracking-panel[hidden]{display:none!important}
+.tracking-brand{display:flex;align-items:center;justify-content:center;gap:9px;color:#244b69;font-size:12px;font-weight:900;letter-spacing:1.3px}
+.tracking-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#d9b66f,#8c672d);color:white;font-size:19px}
+.tracking-status-icon{width:68px;height:68px;margin:22px auto 12px;display:grid;place-items:center;border-radius:50%;background:#fff5dc;color:#b7791f;font-size:35px;font-weight:900}
+.tracking-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#8293a2}
+.tracking-panel h2{margin:8px 0;color:#1e3d57;font-size:25px}
+.tracking-panel>p{margin:0 auto 18px;max-width:390px;color:#687e90;font-size:12px;line-height:1.65}
+.tracking-details{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left}
+.tracking-details>div{padding:12px;border:1px solid #e1e9f0;border-radius:12px;background:#fff}
+.tracking-details span{display:block;color:#8494a2;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.tracking-details b{display:block;margin-top:5px;color:#284861;font-size:12px;overflow-wrap:anywhere}
+.tracking-pending-note,.tracking-rejected-note{margin-top:14px;padding:13px;border:1px solid #efdfb8;border-radius:13px;background:#fff9eb;color:#80662f;font-size:11px;line-height:1.6}
+.tracking-rejected-note{border-color:#f1cccc;background:#fff2f2;color:#a33b3b}
+.tracking-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.tracking-actions button,.tracking-actions a{min-height:45px;display:flex;align-items:center;justify-content:center;padding:10px;border:0;border-radius:12px;background:linear-gradient(135deg,#397da7,#1e4d70);color:#fff;text-decoration:none;font-size:11px;font-weight:800;cursor:pointer}
+.tracking-actions a{background:linear-gradient(135deg,#f2f6fa,#e3ebf2);border:1px solid #d5e0e9;color:#294c68}
+.tracking-panel>small{display:block;margin-top:13px;color:#91a0ad;font-size:9px}
+@media(max-width:480px){.tracking-panel{padding:18px 14px}.tracking-panel h2{font-size:22px}}
+
+
+/* Premium payment tracking timer + support request */
+.tracking-panel{max-width:620px!important;padding:30px!important;border-radius:30px!important;background:linear-gradient(160deg,#fff 0%,#f7f9fc 100%)!important;box-shadow:0 24px 65px rgba(20,42,66,.11)!important}
+.tracking-brand{justify-content:center!important;font-size:13px!important;letter-spacing:2px!important}
+.tracking-mark{width:42px!important;height:42px!important;border-radius:14px!important;font-size:21px!important}
+.tracking-status-icon{width:78px!important;height:78px!important;margin:28px auto 16px!important;background:#fff5df!important;border:1px solid #f1e2bf!important;box-shadow:0 8px 24px rgba(166,124,44,.08)!important}
+.tracking-eyebrow{letter-spacing:2.1px!important;font-size:10px!important}
+.tracking-panel h2{text-align:center!important;font-size:clamp(25px,5vw,34px)!important;letter-spacing:-1px!important}
+.tracking-panel>p{font-size:14px!important;max-width:460px!important}
+.tracking-details{gap:11px!important;margin-top:24px!important}
+.tracking-details>div{padding:16px!important;border-radius:16px!important;background:linear-gradient(160deg,#fff,#fbfcfe)!important;box-shadow:0 3px 10px rgba(22,45,68,.025)!important}
+.tracking-details span{font-size:10px!important;letter-spacing:1px!important}
+.tracking-details b{font-size:14px!important}
+.tracking-pending-note{margin-top:18px!important;padding:17px!important;border-radius:16px!important;font-size:13px!important;background:#fff9ec!important}
+.tracking-elapsed{margin-top:16px;padding:17px 15px;border:1px solid #dfe7ef;border-radius:17px;background:linear-gradient(135deg,#f3f7fa,#fff);text-align:center}
+.tracking-elapsed span,.tracking-elapsed small{display:block;color:#7c8b9a;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.tracking-elapsed strong{display:block;margin:7px 0;color:#1d405e;font-size:clamp(21px,5vw,28px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.tracking-elapsed small{font-size:10px;font-weight:500;letter-spacing:0}
+.tracking-actions button,.tracking-actions a{min-height:54px!important;border-radius:15px!important;font-size:13px!important}
+#trackingSupport{border:1px solid #d8e1e9!important;background:#edf2f6!important;color:#294966!important}
+.approved-continue{margin-top:15px;padding:16px;border:1px solid #cfe6d8;border-radius:16px;background:linear-gradient(145deg,#f0fbf4,#fff)}
+.approved-continue[hidden]{display:none!important}
+.approved-continue button{width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#20865a,#12613e);color:#fff;font-size:14px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(22,112,71,.16)}
+.approved-continue small{display:block;margin-top:9px;color:#56816a;font-size:11px}
+.tracking-panel>small{font-size:10px!important}
+.support-overlay{position:fixed;inset:0;z-index:100100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(13,27,43,.58);backdrop-filter:blur(7px)}
+.support-overlay[hidden]{display:none!important}
+.support-card{width:min(100%,510px);max-height:min(90svh,780px);overflow:auto;padding:25px;border:1px solid #e0e6ed;border-radius:24px;background:linear-gradient(155deg,#fff,#f6f8fb);box-shadow:0 28px 90px rgba(0,0,0,.25);color:#20334a}
+.support-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px}
+.support-kicker{color:#a17c37;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.support-head h3{margin:5px 0;color:#1c344d;font-size:24px;letter-spacing:-.6px}
+.support-head p{margin:0;color:#788799;font-size:12px}
+.support-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #dce3eb;border-radius:11px;background:#f1f4f7;color:#34506a;font-size:25px;cursor:pointer}
+.support-card>label,.support-optional>label{display:block;margin:15px 0 7px;color:#304861;font-size:11px;font-weight:800}
+.support-input{width:100%;padding:13px 14px;border:1px solid #d8e1e9;border-radius:12px;background:#fff;color:#20334a;font:inherit;font-size:13px;outline:none}
+.support-input:focus{border-color:#b99a5c;box-shadow:0 0 0 3px rgba(185,154,92,.12)}
+textarea.support-input{resize:vertical;min-height:120px;line-height:1.55}
+.support-optional{margin-top:13px}
+.support-optional small{display:block;margin-top:5px;color:#8a97a5;font-size:10px}
+.support-form-status{display:none;margin-top:12px;padding:11px;border-radius:11px;font-size:12px;line-height:1.5}
+.support-form-status.show{display:block}
+.support-form-status.error{background:#fff0f0;color:#a33b3b;border:1px solid #f0cccc}
+.support-form-status.success{background:#edf8f1;color:#236447;border:1px solid #cce7d6}
+.support-submit{width:100%;min-height:49px;margin-top:17px;border:0;border-radius:13px;background:linear-gradient(135deg,#244d70,#173650);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.support-submit:disabled{opacity:.6;cursor:wait}
+.support-foot{display:block;margin-top:12px;text-align:center;color:#8794a3;font-size:10px}
+@media(max-width:480px){.tracking-panel{padding:22px 16px!important;border-radius:24px!important}.tracking-details>div{padding:13px!important}.tracking-details b{font-size:12px!important}.support-card{padding:19px;border-radius:20px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+<div class="brand" id="paymentBrand"><img id="paymentBrandImage" class="payment-brand-image" alt="Smart Money logo" hidden><span class="brand-mark" id="paymentBrandFallback">S</span><span class="brand-name">SMART MONEY</span></div><h2>Complete Your Payment</h2><div id="sub">Choose a payment app, pay the exact package amount, then submit your proof for team review.</div><div id="price" class="price">₹289</div>
+<button type="button" class="how-to-pay-trigger" onclick="openHowToPay()">ⓘ &nbsp; How To Pay</button>
+<div id="howToPayModal" class="how-to-pay-overlay" role="dialog" aria-modal="true" aria-labelledby="howToPayTitle" aria-hidden="true">
+ <div class="how-to-pay-card">
+  <div class="how-to-pay-head"><div><span class="how-to-pay-kicker">SMART MONEY PAYMENT GUIDE</span><h3 id="howToPayTitle">How To Pay</h3></div><button type="button" class="how-to-pay-close" onclick="closeHowToPay()" aria-label="Close">×</button></div>
+  <div class="how-to-pay-step"><span>01</span><div><b>Choose a Payment App</b><p>Select Super Money, PhonePe, Google Pay, or BharatPe.</p></div></div>
+  <div class="how-to-pay-step"><span>02</span><div><b>Pay the Exact Amount</b><p>Scan the QR code or copy the UPI ID. Tap Pay Now to open a compatible UPI app. Verify the recipient and amount before completing payment.</p></div></div>
+  <div class="how-to-pay-step"><span>03</span><div><b>Enter Your UTR</b><p>Return to this page and enter the exact 12-digit UTR or transaction ID shown in your payment app.</p></div></div>
+  <div class="how-to-pay-step"><span>04</span><div><b>Upload Payment Screenshot</b><p>Upload the original JPG, PNG, or WEBP screenshot. The exact amount and successful payment status must be clearly visible. Maximum file size: 5 MB.</p></div></div>
+  <div class="how-to-pay-note"><b>⚠️ Verification Notice</b><p>Submitting payment proof does not activate your package immediately. The Smart Money team will review your UTR and screenshot. Package access is activated only after successful verification and approval. Do not submit duplicate payments.</p></div>
+  <button type="button" class="how-to-pay-done" onclick="closeHowToPay()">Got It</button>
+ </div>
+</div>
+<section id="jadupePayment" class="manual-payment" style="margin-bottom:18px;padding:18px;border:1px solid #dce5ed;border-radius:18px;background:#f7f9fc">
+ <div class="review-banner"><span class="review-icon">↗</span><div><strong>JaduPe Online Payment</strong><small>Pay through the secure JaduPe checkout. Payment is checked server-side; package access still needs Smart Money team approval.</small></div><span class="review-badge">ONLINE</span></div>
+ <button id="jadupeCreateBtn" class="submit" type="button">Continue with JaduPe · ₹${pkgPrice}</button>
+ <div id="jadupeInfo" class="status info" role="status" style="display:none"></div>
+ <div id="jadupeActions" hidden>
+  <a id="jadupePayLink" class="submit" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener noreferrer">Open Secure JaduPe Payment</a>
+  <div class="group"><label for="jadupeTxnId">JaduPe Transaction ID</label><input id="jadupeTxnId" class="input" type="text" readonly><div class="hint">After completing payment in JaduPe, return here and verify the transaction.</div></div>
+  <button id="jadupeVerifyBtn" class="submit" type="button">I Have Paid · Verify Payment</button>
+ </div>
+ <div id="jadupeResult" class="success" role="status"></div>
+</section>
+<div id="manualPayment" class="manual-payment">
+<div class="review-banner"><span class="review-icon">✓</span><div><strong>Manual UPI Payment</strong><small>Pay directly, upload your original proof, and wait for Smart Money team verification.</small></div><span class="review-badge">TEAM REVIEW</span></div>
+<div class="title">01 · Choose your payment app</div>
+<div class="methods">
+<button type="button" class="method active" data-method="Super Money" onclick="selectMethod('Super Money')"><span class="tick">✓</span><img src="images.png"><b>Super Money</b><small>smartmoney7@nyes</small></button>
+<button type="button" class="method" data-method="PhonePe" onclick="selectMethod('PhonePe')"><span class="tick">✓</span><img src="08be068f3e4fb0c701ff73760b6f83f8.jpg"><b>PhonePe</b><small>smartmoney7@nyes</small></button>
+<button type="button" class="method" data-method="Google Pay" onclick="selectMethod('Google Pay')"><span class="tick">✓</span><img src="76a81707455d435794782797a7fedf67.jpg"><b>Google Pay</b><small>andw7642-4@okhdfcbank</small></button>
+<button type="button" class="method" data-method="BharatPe" onclick="selectMethod('BharatPe')"><span class="tick">✓</span><img src="596cfa48c5780411439b0569e44b59ee.jpg"><b>BharatPe</b><small>BHARATPE2U0V0S7G2D90659@unitype</small></button>
+</div>
+<div class="paybox">
+<div style="font-size:12px;color:#64748b;font-weight:700">02 · Pay the exact package amount using</div>
+<div class="selected"><img id="methodImg" src="images.png"><span id="methodName">Super Money</span></div>
+<img id="qr" class="qr" src="IMG_20260826_034558.png" alt="Payment QR Code">
+<div class="upiLabel">UPI ID</div><div id="upi" class="upi">smartmoney7@nyes</div>
+<div class="row"><button type="button" class="smallbtn" onclick="copyUpi()">📋 Copy UPI</button><button type="button" class="smallbtn paynow" onclick="payNow()">💳 Pay Now</button></div>
+</div>
+<form id="form" onsubmit="submitProof(event)">
+<div class="group"><label>03 · UTR / Transaction ID</label><input id="utr" class="input" type="text" inputmode="numeric" maxlength="12" placeholder="Enter exact 12-digit UTR" required><div class="hint">Enter the exact 12-digit transaction ID shown in your payment app.</div><div id="utrStatus" class="status"></div></div>
+<div class="group"><label>04 · Upload successful payment screenshot</label><input id="file" class="input" type="file" accept="image/jpeg,image/png,image/webp" required><div class="hint">JPG, PNG or WEBP. Maximum 5 MB.</div><div id="fileStatus" class="status"></div>
+<div id="preview" class="preview"><b>👁️ Preview before submitting</b><div class="previewWrap"><img id="previewImg"></div><div class="hint">The amount and successful payment status must be clearly visible.</div></div></div>
+<div id="checks" class="checks"><b>🔎 Payment proof checks</b><div class="check"><span id="cUtr" class="circle">•</span>UTR format check</div><div class="check"><span id="cDup" class="circle">•</span>Duplicate UTR check</div><div class="check"><span id="cImg" class="circle">•</span>Screenshot readability check</div><div class="check"><span id="cAmt" class="circle">•</span>Screenshot amount check</div><div class="check"><span id="cSuccess" class="circle">•</span>Successful payment text check</div></div>
+<button id="submit" class="submit" type="submit">Submit Payment Proof</button>
+</form>
+
+</div>
+<div id="success" class="success"></div><div class="note">🔒 Never share your password or OTP.</div>
+</div>
+
+
+<section id="paymentTrackingPanel" class="tracking-panel" hidden aria-live="polite">
+ <div class="tracking-brand"><span class="tracking-mark">S</span><span>SMART MONEY</span></div>
+ <div id="trackingStatusIcon" class="tracking-status-icon">◷</div>
+ <div class="tracking-eyebrow">PAYMENT REQUEST STATUS</div>
+ <h2 id="trackingTitle">Payment Pending</h2>
+ <p id="trackingDescription">Your payment proof has been received and is waiting for team verification.</p>
+ <div class="tracking-details"><div><span>Package</span><b id="trackingPackage">—</b></div><div><span>Amount</span><b id="trackingAmount">—</b></div><div><span>Request ID</span><b id="trackingRequestId">—</b></div><div><span>UTR</span><b id="trackingUtr">—</b></div></div>
+ <div id="trackingPendingNote" class="tracking-pending-note">Your payment proof is safely submitted. The team will review it. You do not need to submit another payment.</div>
+ <div id="trackingRejectedNote" class="tracking-rejected-note" hidden></div>
+ <div class="tracking-elapsed"><span>TIME SINCE SUBMISSION</span><strong id="trackingElapsed">0d 00h 00m 00s</strong><small id="trackingSubmittedAt">Submitted time: —</small></div>
+ <div class="tracking-actions"><button id="trackingRefresh" type="button">↻ Check Status</button><button id="trackingSupport" type="button">✉ Contact Support</button></div>
+ <div id="approvedContinue" class="approved-continue" hidden><button id="approvedLoginButton" type="button">Continue to Login →</button><small id="approvedRedirectHint">Redirecting to login in 5 seconds…</small></div>
+ <small id="trackingLastChecked">Checking payment status…</small>
+</section>
+<div id="paymentSupportModal" class="support-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+ <form id="paymentSupportForm" class="support-card">
+  <div class="support-head"><div><span class="support-kicker">SMART MONEY • PAYMENT HELP</span><h3 id="supportTitle">Contact Support</h3><p>Tell us what happened. No referral ID is required.</p></div><button type="button" id="supportClose" class="support-close" aria-label="Close">×</button></div>
+  <label for="supportCategory">What do you need help with?</label>
+  <select id="supportCategory" class="support-input" required>
+   <option value="">Select a reason</option>
+   <option value="payment_delay">Payment review is taking too long</option>
+   <option value="payment_issue">Payment / UTR / screenshot problem</option>
+   <option value="request_rejection">I want to request rejection of this payment request</option>
+   <option value="cancel_request">I want to cancel this payment request</option>
+   <option value="refund_request">I want to request a refund / get my payment back</option>
+   <option value="other">Other issue</option>
+  </select>
+  <label for="supportMessage">Describe your problem</label>
+  <textarea id="supportMessage" class="support-input" rows="5" maxlength="4000" placeholder="Explain what happened and what help you need…" required></textarea>
+  <div class="support-optional"><label for="supportProof">Attach proof (optional)</label><input id="supportProof" class="support-input" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WEBP • Maximum 5 MB</small></div>
+  <div id="supportFormStatus" class="support-form-status" role="status"></div>
+  <button id="supportSubmit" class="support-submit" type="submit">Submit Support Request</button>
+  <small class="support-foot">Support email: smartmoneycoustomar@proton.me</small>
+ </form>
+</div>
+<div id="paymentNoticeOverlay" role="alertdialog" aria-modal="true" aria-labelledby="paymentNoticeTitle" aria-describedby="paymentNoticeText">
+ <div id="paymentNoticeCard">
+  <div id="paymentNoticeBrand"><span id="paymentNoticeMark">S</span> SMART MONEY</div>
+  <div id="paymentNoticeIcon">!</div>
+  <h3 id="paymentNoticeTitle">Payment request needs attention</h3>
+  <p id="paymentNoticeText"></p>
+  <div id="paymentNoticeHint">Your payment has not been approved by this message. Do not pay again until the status is checked.</div>
+  <button id="paymentNoticeClose" type="button">I Understand</button>
+ </div>
+</div>
+
+<div id="thankYouOverlay" role="dialog" aria-modal="true" aria-labelledby="tyTitle"><div id="thankYouCard"><div id="tyCheck">✓</div><h2 id="tyTitle">Thank You!</h2><p id="tyMessage">Your payment request has been received.</p><button id="tyClose" type="button">Continue</button></div></div>
+<script>
+emailjs.init("FxcimUvl0-ZxAauRx");
+const supabaseClient=window.supabase.createClient("https://rvprrulkjegvicbnjuft.supabase.co","sb_publishable_IdI5j4Q4qcd-1knRMVeGKw_O3Ek42ZJ");
+/* Use the same Admin-uploaded Smart Money logo as the homepage header. */
+(async function loadPaymentBrand(){
+ const img=document.getElementById("paymentBrandImage"),fallback=document.getElementById("paymentBrandFallback"),wrap=document.getElementById("paymentBrand");
+ const cacheKey="smart_money_dashboard_header_logo_url";
+ const apply=url=>{
+  const clean=String(url||"").trim();if(!clean)return;
+  img.onload=()=>{img.hidden=false;fallback.hidden=true;wrap.classList.add("logo-loaded")};
+  img.onerror=()=>{img.hidden=true;fallback.hidden=false;wrap.classList.remove("logo-loaded")};
+  img.loading="eager";img.decoding="async";img.src=clean;
+ };
+ try{const cached=localStorage.getItem(cacheKey);if(cached)apply(cached)}catch(e){}
+ try{
+  const {data,error}=await supabaseClient.from("package_images").select("package_key,image_url").eq("package_key","smart_money_logo").maybeSingle();
+  if(error)throw error;
+  if(data&&data.image_url){try{localStorage.setItem(cacheKey,data.image_url)}catch(e){}apply(data.image_url)}
+ }catch(e){console.info("Using built-in Smart Money payment logo",e)}
+})();
+const METHODS={
+"Super Money":{img:"images.png",upi:"smartmoney7@nyes",pn:"SANTIRAM SWARGIARY",qr:"IMG_20260826_034558.png"},
+"PhonePe":{img:"08be068f3e4fb0c701ff73760b6f83f8.jpg",upi:"smartmoney7@nyes",pn:"SANTIRAM SWARGIARY",qr:"Screenshot_2026-09-04-01-43-38-47_96b26121e545231a3c569311a54cda96.jpg"},
+"Google Pay":{img:"76a81707455d435794782797a7fedf67.jpg",upi:"andw7642-4@okhdfcbank",pn:"SANTIRAM SWARGIARY",qr:"IMG_20260904_015405.png"},
+"BharatPe":{img:"596cfa48c5780411439b0569e44b59ee.jpg",upi:"BHARATPE2U0V0S7G2D90659@unitype",pn:"SANTIRAM SWARGIARY",qr:"IMG_20260826_034524.jpg"}};
+let selected="Super Money";let checkout={};try{checkout=JSON.parse(sessionStorage.getItem("checkout_data")||"{}")}catch(e){}
+const PAYMENT_TRACK_KEY="sm_payment_tracking_v1";let savedPaymentTracking=null;try{savedPaymentTracking=JSON.parse(localStorage.getItem(PAYMENT_TRACK_KEY)||"null")}catch(e){}
+const pkgName=String(checkout.name||"").trim(),pkgPrice=String(checkout.price||"").trim(),refCode=String(checkout.ref||"").trim(),fullName=String(checkout.fullname||"").trim(),mobile=String(checkout.mobile||"").trim(),email=String(checkout.email||"").trim().toLowerCase();
+const PACKAGE_PRICES={"Smart Launchpad":289,"Skill Builder":560,"Creator Lab":1149,"Pro Studio":2499,"Growth Suite":5499,"All Access":10997,"Basic":299,"Basic Package":299,"Max Pro":4499,"Max Pro Package":4499,"Starter":289,"Starter Package":289,"Intermediate":560,"Intermediate Package":560,"Expert":1149,"Expert Package":1149,"Master":2499,"Master Package":2499,"Brahmastra":5499,"Brahmastra Package":5499,"Premium Pro":10997,"Premium Pro Package":10997};
+const validCheckout=Boolean(PACKAGE_PRICES[pkgName]===Number(pkgPrice)&&refCode&&/^SM-smart[a-zA-Z0-9]+$/i.test(refCode)&&fullName.length>=2&&/^[0-9]{10}$/.test(mobile)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&sessionStorage.getItem("checkout_email_verified")==="true"&&sessionStorage.getItem("checkout_password_set")==="true");
+if(!validCheckout&&!savedPaymentTracking){
+ document.body.innerHTML='<main style="max-width:420px;margin:12vh auto;padding:28px;text-align:center;font-family:Arial,sans-serif;background:#fff;border-radius:18px;color:#172033"><h2>Checkout session not found</h2><p>Please complete Step 1 details, verify your Gmail OTP and set your password before opening payment.</p><a href="index.html">Return to Smart Money</a></main>';
+ throw new Error("Blocked direct payment-page access: missing checkout session.");
+}
+document.getElementById("price").innerText="₹"+pkgPrice;document.getElementById("sub").innerText="Complete the exact payment for "+pkgName;
+const digits=v=>String(v||"").replace(/\D/g,"");const amount=v=>String(v||"").replace(/₹|rs\.?|inr/gi,"").replace(/,/g,"").replace(/\s/g,"").trim();
+function status(id,msg,type){let e=document.getElementById(id);e.textContent=msg;e.className="status show "+type}function clearStatus(id){let e=document.getElementById(id);e.textContent="";e.className="status"}function check(id,s){let e=document.getElementById(id);e.className="circle";e.textContent="•";if(s==="done"){e.classList.add("done");e.textContent="✓"}if(s==="bad"){e.classList.add("failed");e.textContent="×"}}
+function selectMethod(name){selected=name;let p=METHODS[name];document.querySelectorAll(".method").forEach(b=>b.classList.toggle("active",b.dataset.method===name));document.getElementById("methodImg").src=p.img;document.getElementById("methodName").textContent=name;document.getElementById("upi").textContent=p.upi;document.getElementById("qr").src=p.qr}
+async function copyUpi(){try{await navigator.clipboard.writeText(METHODS[selected].upi);alert("UPI ID copied successfully.")}catch(e){alert("Please copy the UPI ID manually.")}}
+function payNow(){let p=METHODS[selected],a=Number(pkgPrice);if(!Number.isFinite(a)||a<=0)return alert("Invalid payment amount.");let q=new URLSearchParams({pa:p.upi,pn:p.pn,am:a.toFixed(2),cu:"INR",tn:"Smart Money - "+pkgName});window.location.href="upi://pay?"+q.toString()}
+function fileValid(f){if(!f)return{ok:false,msg:"Please upload your payment screenshot."};if(!["image/jpeg","image/png","image/webp"].includes(f.type))return{ok:false,msg:"Only JPG, PNG or WEBP images are allowed."};if(f.size>5*1024*1024)return{ok:false,msg:"Screenshot must be 5 MB or smaller."};if(f.size<10*1024)return{ok:false,msg:"Screenshot is too small. Please upload the original screenshot."};return{ok:true}}
+function imageReadable(f){return new Promise(r=>{let i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);r(i.naturalWidth>=300&&i.naturalHeight>=300?{ok:true}:{ok:false,msg:"Screenshot resolution is too low."})};i.onerror=()=>{URL.revokeObjectURL(u);r({ok:false,msg:"Image could not be read."})};i.src=u})}
+async function duplicate(utr){let{data,error}=await supabaseClient.from("payment_requests").select("id").eq("transaction_id",utr).limit(1);if(error)throw new Error("UTR check failed: "+error.message);return data&&data.length}
+async function ocrCheck(f){let r=await Tesseract.recognize(f,"eng");let t=String(r.data.text||"").replace(/,/g,"").replace(/\s+/g," ").trim(),a=amount(pkgPrice);let amt=new RegExp("(^|[^0-9])"+a+"(?:\.00)?([^0-9]|$)").test(t);let success=/payment\s+(successful|success)|transaction\s+(successful|success)|paid\s+successfully|successfully\s+paid/i.test(t);return{amt,success,text:t}}
+document.getElementById("utr").addEventListener("input",function(){this.value=digits(this.value).slice(0,12);this.classList.remove("invalid","valid");if(this.value.length===12)this.classList.add("valid");clearStatus("utrStatus")});
+document.getElementById("file").addEventListener("change",function(){let f=this.files[0],v=fileValid(f),p=document.getElementById("preview");clearStatus("fileStatus");if(!f){p.classList.remove("show");return}if(!v.ok){this.value="";this.classList.add("invalid");p.classList.remove("show");status("fileStatus",v.msg,"err");return}this.classList.remove("invalid");this.classList.add("valid");let r=new FileReader();r.onload=e=>{document.getElementById("previewImg").src=e.target.result;p.classList.add("show")};r.readAsDataURL(f);status("fileStatus","Screenshot selected. Review the preview before submitting.","ok")});
+async function submitProof(e){e.preventDefault();playUiTone("submit");let btn=document.getElementById("submit"),u=digits(document.getElementById("utr").value),f=document.getElementById("file").files[0];document.getElementById("checks").classList.add("show");["cUtr","cDup","cImg","cAmt","cSuccess"].forEach(x=>check(x));if(!/^[0-9]{12}$/.test(u)){check("cUtr","bad");status("utrStatus","Exactly 12 digits required.","err");return}check("cUtr","done");let fv=fileValid(f);if(!fv.ok){check("cImg","bad");status("fileStatus",fv.msg,"err");return}btn.disabled=true;try{btn.textContent="Checking Transaction ID...";if(await duplicate(u)){check("cDup","bad");throw new Error("This UTR has already been submitted.")}check("cDup","done");btn.textContent="Checking Screenshot...";let ir=await imageReadable(f);if(!ir.ok){check("cImg","bad");throw new Error(ir.msg)}check("cImg","done");btn.textContent="Verifying Screenshot...";status("fileStatus","Reading screenshot. Please wait...","info");let o=await ocrCheck(f);if(!o.amt){check("cAmt","bad");throw new Error("Exact amount ₹"+pkgPrice+" could not be clearly detected.")}check("cAmt","done");if(!o.success){check("cSuccess","bad");throw new Error("Successful payment status could not be clearly detected.")}check("cSuccess","done");btn.textContent="Uploading Screenshot...";let ext=(f.name.split(".").pop()||"jpg").toLowerCase(),rnd=crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2),fn="pending/"+Date.now()+"_"+rnd+"."+ext;let{error:ue}=await supabaseClient.storage.from("payment-proofs").upload(fn,f,{cacheControl:"3600",upsert:false,contentType:f.type});if(ue)throw new Error("Screenshot upload failed: "+ue.message);let proofPath=fn;btn.textContent="Submitting Payment Request...";let{data:submission,error:submissionError}=await supabaseClient.functions.invoke("submit-payment-request",{body:{payment_method:"UPI",full_name:fullName,email,mobile,referral_id:refCode,package_name:pkgName,package_price:Number(pkgPrice),amount:Number(pkgPrice),transaction_id:u,screenshot_path:proofPath}});if(submissionError){let serverMessage="";try{const response=submissionError.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();serverMessage=payload?.error||payload?.message||""}}catch(parseError){}const detail=serverMessage||submissionError.message||"The payment service could not process this request.";throw new Error(detail)}if(!submission?.ok)throw new Error(submission?.error||"Payment request could not be submitted.");console.log("Created payment request",submission.payment_request_id);const trackingRecord={id:submission.payment_request_id,email,utr:u,package:pkgName,amount:pkgPrice,createdAt:new Date().toISOString()};try{localStorage.setItem(PAYMENT_TRACK_KEY,JSON.stringify(trackingRecord))}catch(e){}try{await emailjs.send("service_qsy07qr","template_s9exuls",{to_name:fullName,to_email:email,utr_code:u,package_name:pkgName,payment_method:selected,amount:pkgPrice})}catch(x){console.warn("Email failed",x)}sessionStorage.removeItem("checkout_data");sessionStorage.removeItem("checkout_email_verified");sessionStorage.removeItem("checkout_password_set");btn.textContent="Payment Proof Submitted";document.getElementById("success").innerHTML="<strong>✓ Payment proof submitted successfully.</strong><br><br>Request ID: <strong>"+submission.payment_request_id+"</strong><br>Amount: <strong>₹"+pkgPrice+"</strong><br>Payment Method: <strong>"+selected+"</strong><br>UTR: <strong>"+u+"</strong><br><br>Your payment proof is now <strong>Pending Team Review</strong>. Your package and account access will be activated only after the Smart Money team verifies and approves the payment.";document.getElementById("success").classList.add("show");showPaymentTracking(trackingRecord);}catch(err){console.error("Smart Money payment submission:",err);showPaymentNotice(err.message||"The payment request could not be processed.");btn.disabled=false;btn.textContent="Submit Payment Proof"}}
+
+
+let trackingClockTimer=null;
+function updateTrackingElapsed(){
+ const t=savedPaymentTracking;if(!t?.createdAt)return;
+ const start=new Date(t.createdAt).getTime();if(!Number.isFinite(start))return;
+ const seconds=Math.max(0,Math.floor((Date.now()-start)/1000));
+ const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;
+ const el=document.getElementById("trackingElapsed");if(el)el.textContent=days+"d "+String(hours).padStart(2,"0")+"h "+String(minutes).padStart(2,"0")+"m "+String(secs).padStart(2,"0")+"s";
+ const submitted=document.getElementById("trackingSubmittedAt");
+ if(submitted)submitted.textContent="Submitted: "+new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(start))+" IST";
+}
+function startTrackingClock(){updateTrackingElapsed();if(trackingClockTimer)clearInterval(trackingClockTimer);trackingClockTimer=setInterval(updateTrackingElapsed,1000)}
+function openPaymentSupport(){document.getElementById("paymentSupportModal").hidden=false;document.body.style.overflow="hidden"}
+function closePaymentSupport(){document.getElementById("paymentSupportModal").hidden=true;document.body.style.overflow=""}
+document.getElementById("trackingSupport").addEventListener("click",openPaymentSupport);
+document.getElementById("supportClose").addEventListener("click",closePaymentSupport);
+document.getElementById("paymentSupportModal").addEventListener("click",e=>{if(e.target.id==="paymentSupportModal")closePaymentSupport()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("paymentSupportModal").hidden)closePaymentSupport()});
+function supportStatus(message,type){const el=document.getElementById("supportFormStatus");el.textContent=message;el.className="support-form-status show "+type}
+document.getElementById("paymentSupportForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const submit=document.getElementById("supportSubmit"),category=document.getElementById("supportCategory").value,message=document.getElementById("supportMessage").value.trim(),file=document.getElementById("supportProof").files[0];
+ if(!category||message.length<3){supportStatus("Please select a reason and describe the issue.", "error");return}
+ if(message.length>4000){supportStatus("Please keep your message within 4,000 characters.","error");return}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){supportStatus("Please attach a JPG, PNG or WEBP image up to 5 MB.","error");return}
+ submit.disabled=true;submit.textContent="Submitting…";
+ try{
+  const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+  const user=authData?.user;if(authError||!user?.id)throw new Error("Your account session could not be verified. Please sign in to submit a support request.");
+  let attachmentPath=null;
+  if(file){
+   const ext=file.name.split(".").pop().toLowerCase(),path=user.id+"/payment-support-"+Date.now()+"."+ext;
+   const {error:uploadError}=await supabaseClient.storage.from("support-attachments").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
+   if(uploadError)throw new Error("Attachment upload failed: "+uploadError.message);
+   attachmentPath=path;
+  }
+  const categoryLabels={payment_delay:"Payment review delay",payment_issue:"Payment / UTR / screenshot issue",request_rejection:"Request rejection",cancel_request:"Cancel payment request",refund_request:"Refund request",other:"Other"};
+  const subject="Payment support: "+categoryLabels[category];
+  const description="Payment Request ID: "+String(savedPaymentTracking?.id||"Not available")+"\nUTR: "+String(savedPaymentTracking?.utr||"Not available")+"\nPackage: "+String(savedPaymentTracking?.package||"Not available")+"\nAmount: ₹"+String(savedPaymentTracking?.amount||"Not available")+"\n\nCustomer message:\n"+message;
+  const ticketCategory=category==="other"?"general":"payment";
+  const {error:insertError}=await supabaseClient.from("sm_support_tickets").insert({user_id:user.id,category:ticketCategory,subject,description,status:"pending",attachment_path:attachmentPath,contact_email:user.email||savedPaymentTracking?.email||null});
+  if(insertError)throw new Error("Support request could not be submitted: "+insertError.message);
+  supportStatus("Your support request has been submitted. The team can review it in Smart Money Support.","success");
+  document.getElementById("paymentSupportForm").reset();submit.textContent="Request Submitted";
+  setTimeout(closePaymentSupport,1800);
+ }catch(err){supportStatus(err.message||"Unable to submit your support request. Please try again.","error");submit.disabled=false;submit.textContent="Submit Support Request"}
+});
+
+let approvedRedirectTimer=null;let approvedRedirectStarted=false;let approvedRedirectSeconds=5;
+function goToApprovedLogin(){if(approvedRedirectTimer){clearInterval(approvedRedirectTimer);approvedRedirectTimer=null}window.location.href="login.html?redirect=dashboard.html&payment=approved"}
+function beginApprovedLoginRedirect(){if(approvedRedirectStarted)return;approvedRedirectStarted=true;const box=document.getElementById("approvedContinue"),hint=document.getElementById("approvedRedirectHint");if(box)box.hidden=false;const button=document.getElementById("approvedLoginButton");if(button)button.addEventListener("click",goToApprovedLogin,{once:true});if(hint)hint.textContent="Redirecting to login in "+approvedRedirectSeconds+" seconds…";approvedRedirectTimer=setInterval(function(){approvedRedirectSeconds--;if(approvedRedirectSeconds<=0){goToApprovedLogin();return}if(hint)hint.textContent="Redirecting to login in "+approvedRedirectSeconds+" seconds…"},1000)}
+
+async function refreshPaymentTracking(){
+ const t=savedPaymentTracking;if(!t)return;
+ const panel=document.getElementById("paymentTrackingPanel");if(!panel)return;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("check-payment-status",{body:{payment_request_id:t.id,email:t.email,transaction_id:t.utr}});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.error||"Status check failed.");
+  const state=data.status;savedPaymentTracking.status=state;try{localStorage.setItem(PAYMENT_TRACK_KEY,JSON.stringify(savedPaymentTracking))}catch(e){}
+  const title=document.getElementById("trackingTitle"),desc=document.getElementById("trackingDescription"),icon=document.getElementById("trackingStatusIcon");
+  document.getElementById("trackingPackage").textContent=data.package_name||t.package||"—";
+  document.getElementById("trackingAmount").textContent="₹"+(data.amount??t.amount??"—");
+  document.getElementById("trackingRequestId").textContent=String(t.id);
+  document.getElementById("trackingUtr").textContent=t.utr;
+  const pending=document.getElementById("trackingPendingNote"),rejected=document.getElementById("trackingRejectedNote");
+  if(state==="approved"){
+   title.textContent="Payment Approved";icon.textContent="✓";icon.style.background="#e4f7ed";icon.style.color="#15804b";
+   desc.textContent="Your payment has been verified and approved by the Smart Money team.";
+   pending.hidden=true;rejected.hidden=true;stopPaymentTracking();beginApprovedLoginRedirect();
+  }else if(state==="rejected"){
+   title.textContent="Payment Rejected";icon.textContent="×";icon.style.background="#fff0f0";icon.style.color="#c24141";
+   desc.textContent="The Smart Money team has reviewed your payment request.";
+   pending.hidden=true;rejected.hidden=false;rejected.textContent=data.admin_note||"Please contact Smart Money Support for assistance.";
+   stopPaymentTracking();
+  }else{
+   title.textContent="Payment Pending";icon.textContent="◷";icon.style.background="#fff5dc";icon.style.color="#b7791f";
+   desc.textContent="Your payment proof has been received and is waiting for team verification.";
+   pending.hidden=false;rejected.hidden=true;
+  }
+  document.getElementById("trackingLastChecked").textContent="Last checked: "+new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date())+" IST";
+ }catch(e){document.getElementById("trackingLastChecked").textContent="Status check unavailable. Retrying automatically…";console.warn("Payment status check:",e)}
+}
+let paymentTrackingTimer=null;
+function stopPaymentTracking(){if(paymentTrackingTimer){clearInterval(paymentTrackingTimer);paymentTrackingTimer=null}}
+function showPaymentTracking(record){
+ savedPaymentTracking=record;startTrackingClock();try{localStorage.setItem(PAYMENT_TRACK_KEY,JSON.stringify(record))}catch(e){}
+ const card=document.querySelector(".card");if(card)card.style.display="none";
+ document.getElementById("paymentTrackingPanel").hidden=false;
+ document.getElementById("paymentTrackingPanel").scrollIntoView({behavior:"instant",block:"start"});
+ refreshPaymentTracking();stopPaymentTracking();paymentTrackingTimer=setInterval(refreshPaymentTracking,20000);
+}
+document.getElementById("trackingRefresh").addEventListener("click",refreshPaymentTracking);
+
+function showPaymentNotice(message){
+ const text=String(message||"").trim();
+ const lower=text.toLowerCase();
+ let title="Payment request needs attention",icon="!",body=text||"We could not submit this request.",hint="Your payment has not been approved by this message. Do not pay again until the status is checked.";
+ if(/already been submitted|already submitted|already exists|pending or approved|already.*account|duplicate|already.*utr|already.*payment/.test(lower)){
+  title="Existing request detected";icon="↻";
+  body="Smart Money found an account, payment request, or UTR that may already be registered. This protection prevents duplicate submissions.";
+  hint="Please do not make another payment. If you have already paid, contact Smart Money Support with your registered email and transaction reference so the team can check the existing record.";
+ }else if(/successful payment status|exact amount|screenshot|utr|transaction id/.test(lower)){
+  title="Payment proof could not be verified";icon="!";
+  body=text;
+  hint="Check that the screenshot is original, the amount matches your package, and the UTR is correct. A screenshot upload alone does not confirm that money was received.";
+ }else if(/referral id|buyer details|package amount/.test(lower)){
+  title="Details need correction";icon="✎";
+  body=text;
+  hint="Review your registration details and selected package. No new payment request was accepted.";
+ }else if(/failed|could not|error|temporarily|network|fetch/.test(lower)){
+  title="Submission temporarily unavailable";icon="!";
+  body="Smart Money could not complete the request with the payment service. Your payment proof may not have been recorded. Do not submit another payment until you check the request status.";
+  hint="Please wait a moment and contact Smart Money Support if the issue continues. Share your UTR so the team can check whether a request was created.";
+ }
+ document.getElementById("paymentNoticeTitle").textContent=title;
+ document.getElementById("paymentNoticeIcon").textContent=icon;
+ document.getElementById("paymentNoticeText").textContent=body;
+ document.getElementById("paymentNoticeHint").textContent=hint;
+ document.getElementById("paymentNoticeOverlay").classList.add("show");
+}
+function closePaymentNotice(){document.getElementById("paymentNoticeOverlay").classList.remove("show")}
+document.getElementById("paymentNoticeClose").addEventListener("click",closePaymentNotice);
+if(savedPaymentTracking&&Number.isSafeInteger(Number(savedPaymentTracking.id))&&savedPaymentTracking.email&&savedPaymentTracking.utr){showPaymentTracking(savedPaymentTracking)}
+window.addEventListener("beforeunload",function(e){if(savedPaymentTracking&&savedPaymentTracking.status!=="approved"&&savedPaymentTracking.status!=="rejected"){e.preventDefault();e.returnValue=""}});
+
+document.getElementById("paymentNoticeOverlay").addEventListener("click",e=>{if(e.target.id==="paymentNoticeOverlay")closePaymentNotice()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePaymentNotice()});
+
+let smAudioContext=null;
+function playUiTone(kind="submit"){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  smAudioContext=smAudioContext||new Ctx();if(smAudioContext.state==="suspended")smAudioContext.resume();
+  const now=smAudioContext.currentTime;
+  const notes=kind==="success"?[659.25,783.99,987.77]:[520.0];
+  notes.forEach((hz,i)=>{const osc=smAudioContext.createOscillator(),gain=smAudioContext.createGain();osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(0.0001,now+i*.13);gain.gain.exponentialRampToValueAtTime(kind==="success"?.12:.075,now+i*.13+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.19);osc.connect(gain);gain.connect(smAudioContext.destination);osc.start(now+i*.13);osc.stop(now+i*.13+.2);});
+ }catch(e){console.info("Audio feedback unavailable",e)}
+}
+function showThankYou(message,title="Thank You!"){
+ const overlay=document.getElementById("thankYouOverlay");document.getElementById("tyTitle").textContent=title;document.getElementById("tyMessage").textContent=message;overlay.classList.add("show");playUiTone("success");
+ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const card=document.getElementById("thankYouCard");for(let i=0;i<26;i++){const p=document.createElement("i");p.className="tyConfetti";p.style.left=(Math.random()*100)+"%";p.style.background=["#16a34a","#7c3aed","#f59e0b","#0ea5e9","#ec4899"][i%5];p.style.animationDelay=(Math.random()*.55)+"s";card.appendChild(p);setTimeout(()=>p.remove(),2500)}}
+}
+document.getElementById("tyClose").addEventListener("click",()=>document.getElementById("thankYouOverlay").classList.remove("show"));
+document.getElementById("thankYouOverlay").addEventListener("click",e=>{if(e.target.id==="thankYouOverlay")e.currentTarget.classList.remove("show")});
+
+async function jadupeCall(body){
+ const {data,error}=await supabaseClient.functions.invoke("jadupe-payment",{body});
+ if(error){
+  let detail="JaduPe service is temporarily unavailable.";
+  try{const response=error.context;if(response&&typeof response.clone==="function"){const p=await response.clone().json();detail=p?.error||p?.message||detail}}catch(_){}
+  throw new Error(detail);
+ }
+ if(!data?.ok)throw new Error(data?.error||"JaduPe request failed.");
+ return data;
+}
+document.getElementById("jadupeCreateBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("jadupeCreateBtn"),info=document.getElementById("jadupeInfo");
+ if(!validCheckout){showPaymentNotice("Your secure checkout details are missing. Please restart checkout.");return}
+ btn.disabled=true;btn.textContent="Creating secure payment…";info.style.display="none";
+ try{
+  const data=await jadupeCall({action:"create",full_name:fullName,email,mobile,referral_id:refCode,package_name:pkgName,amount:Number(pkgPrice)});
+  document.getElementById("jadupeTxnId").value=data.txn_id;
+  document.getElementById("jadupePayLink").href=data.payment_link;
+  document.getElementById("jadupeActions").hidden=false;
+  info.textContent="Payment link is ready. Complete payment in the new JaduPe page, then return here to verify.";
+  info.className="status show info";info.style.display="block";
+  window.open(data.payment_link,"_blank","noopener,noreferrer");
+  btn.textContent="JaduPe Payment Created";
+ }catch(e){showPaymentNotice(e.message||"Could not create JaduPe payment.");btn.disabled=false;btn.textContent="Continue with JaduPe · ₹"+pkgPrice}
+});
+document.getElementById("jadupeVerifyBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("jadupeVerifyBtn"),txnId=document.getElementById("jadupeTxnId").value.trim();
+ if(!txnId)return;
+ btn.disabled=true;btn.textContent="Checking with JaduPe…";
+ try{
+  const data=await jadupeCall({action:"verify",txn_id:txnId,email});
+  const result=document.getElementById("jadupeResult");
+  if(!data.paid){result.textContent="JaduPe status: "+(data.status||"pending")+". Payment is not confirmed yet. Please complete payment and check again.";result.classList.add("show");btn.disabled=false;btn.textContent="Check JaduPe Payment Again";return}
+  sessionStorage.removeItem("checkout_data");sessionStorage.removeItem("checkout_email_verified");sessionStorage.removeItem("checkout_password_set");
+  result.innerHTML="<strong>✓ JaduPe payment verified.</strong><br><br>Request ID: <strong>"+data.payment_request_id+"</strong><br>Transaction ID: <strong>"+txnId+"</strong><br>Amount: <strong>₹"+pkgPrice+"</strong><br><br>Your payment is now <strong>Pending Team Review</strong>. Package access starts only after Smart Money team approval.";
+  result.classList.add("show");btn.textContent="Payment Verified · Awaiting Approval";
+ }catch(e){showPaymentNotice(e.message||"JaduPe payment verification failed.");btn.disabled=false;btn.textContent="I Have Paid · Verify Payment"}
+});
+
+selectMethod("Super Money");
+</script>
+<script>
+function openHowToPay(){const m=document.getElementById("howToPayModal");if(!m)return;m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
+function closeHowToPay(){const m=document.getElementById("howToPayModal");if(!m)return;m.classList.remove("open");m.setAttribute("aria-hidden","true");document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHowToPay()});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="howToPayModal")closeHowToPay()});
+</script>
+</body></html>
