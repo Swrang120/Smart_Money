@@ -640,6 +640,17 @@ textarea.support-input{resize:vertical;min-height:120px;line-height:1.55}
   <button type="button" class="how-to-pay-done" onclick="closeHowToPay()">Got It</button>
  </div>
 </div>
+<section id="jadupePayment" class="manual-payment" style="margin-bottom:18px;padding:18px;border:1px solid #dce5ed;border-radius:18px;background:#f7f9fc">
+ <div class="review-banner"><span class="review-icon">↗</span><div><strong>JaduPe Online Payment</strong><small>Pay through the secure JaduPe checkout. Payment is checked server-side; package access still needs Smart Money team approval.</small></div><span class="review-badge">ONLINE</span></div>
+ <button id="jadupeCreateBtn" class="submit" type="button">Continue with JaduPe · ₹${pkgPrice}</button>
+ <div id="jadupeInfo" class="status info" role="status" style="display:none"></div>
+ <div id="jadupeActions" hidden>
+  <a id="jadupePayLink" class="submit" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener noreferrer">Open Secure JaduPe Payment</a>
+  <div class="group"><label for="jadupeTxnId">JaduPe Transaction ID</label><input id="jadupeTxnId" class="input" type="text" readonly><div class="hint">After completing payment in JaduPe, return here and verify the transaction.</div></div>
+  <button id="jadupeVerifyBtn" class="submit" type="button">I Have Paid · Verify Payment</button>
+ </div>
+ <div id="jadupeResult" class="success" role="status"></div>
+</section>
 <div id="manualPayment" class="manual-payment">
 <div class="review-banner"><span class="review-icon">✓</span><div><strong>Manual UPI Payment</strong><small>Pay directly, upload your original proof, and wait for Smart Money team verification.</small></div><span class="review-badge">TEAM REVIEW</span></div>
 <div class="title">01 · Choose your payment app</div>
@@ -908,6 +919,45 @@ function showThankYou(message,title="Thank You!"){
 }
 document.getElementById("tyClose").addEventListener("click",()=>document.getElementById("thankYouOverlay").classList.remove("show"));
 document.getElementById("thankYouOverlay").addEventListener("click",e=>{if(e.target.id==="thankYouOverlay")e.currentTarget.classList.remove("show")});
+
+async function jadupeCall(body){
+ const {data,error}=await supabaseClient.functions.invoke("jadupe-payment",{body});
+ if(error){
+  let detail="JaduPe service is temporarily unavailable.";
+  try{const response=error.context;if(response&&typeof response.clone==="function"){const p=await response.clone().json();detail=p?.error||p?.message||detail}}catch(_){}
+  throw new Error(detail);
+ }
+ if(!data?.ok)throw new Error(data?.error||"JaduPe request failed.");
+ return data;
+}
+document.getElementById("jadupeCreateBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("jadupeCreateBtn"),info=document.getElementById("jadupeInfo");
+ if(!validCheckout){showPaymentNotice("Your secure checkout details are missing. Please restart checkout.");return}
+ btn.disabled=true;btn.textContent="Creating secure payment…";info.style.display="none";
+ try{
+  const data=await jadupeCall({action:"create",full_name:fullName,email,mobile,referral_id:refCode,package_name:pkgName,amount:Number(pkgPrice)});
+  document.getElementById("jadupeTxnId").value=data.txn_id;
+  document.getElementById("jadupePayLink").href=data.payment_link;
+  document.getElementById("jadupeActions").hidden=false;
+  info.textContent="Payment link is ready. Complete payment in the new JaduPe page, then return here to verify.";
+  info.className="status show info";info.style.display="block";
+  window.open(data.payment_link,"_blank","noopener,noreferrer");
+  btn.textContent="JaduPe Payment Created";
+ }catch(e){showPaymentNotice(e.message||"Could not create JaduPe payment.");btn.disabled=false;btn.textContent="Continue with JaduPe · ₹"+pkgPrice}
+});
+document.getElementById("jadupeVerifyBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("jadupeVerifyBtn"),txnId=document.getElementById("jadupeTxnId").value.trim();
+ if(!txnId)return;
+ btn.disabled=true;btn.textContent="Checking with JaduPe…";
+ try{
+  const data=await jadupeCall({action:"verify",txn_id:txnId,email});
+  const result=document.getElementById("jadupeResult");
+  if(!data.paid){result.textContent="JaduPe status: "+(data.status||"pending")+". Payment is not confirmed yet. Please complete payment and check again.";result.classList.add("show");btn.disabled=false;btn.textContent="Check JaduPe Payment Again";return}
+  sessionStorage.removeItem("checkout_data");sessionStorage.removeItem("checkout_email_verified");sessionStorage.removeItem("checkout_password_set");
+  result.innerHTML="<strong>✓ JaduPe payment verified.</strong><br><br>Request ID: <strong>"+data.payment_request_id+"</strong><br>Transaction ID: <strong>"+txnId+"</strong><br>Amount: <strong>₹"+pkgPrice+"</strong><br><br>Your payment is now <strong>Pending Team Review</strong>. Package access starts only after Smart Money team approval.";
+  result.classList.add("show");btn.textContent="Payment Verified · Awaiting Approval";
+ }catch(e){showPaymentNotice(e.message||"JaduPe payment verification failed.");btn.disabled=false;btn.textContent="I Have Paid · Verify Payment"}
+});
 
 selectMethod("Super Money");
 </script>
