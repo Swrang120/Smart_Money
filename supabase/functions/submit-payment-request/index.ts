@@ -2,7 +2,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const VERIFY_URL = "https://smart-money-navy.vercel.app/api/razorpay/verify-payment";
 
 const ALLOWED_ORIGINS = new Set([
   "https://smart-money-navy.vercel.app",
@@ -80,39 +79,8 @@ Deno.serve(async (req: Request) => {
     let packagePrice: number;
     let transactionId: string | null = null;
     let screenshotPath: string | null = null;
-    let razorpayOrderId: string | null = null;
-    let razorpayPaymentId: string | null = null;
 
-    if (method === "razorpay") {
-      razorpayOrderId = String(body.razorpay_order_id || "").trim();
-      razorpayPaymentId = String(body.razorpay_payment_id || "").trim();
-      const razorpaySignature = String(body.razorpay_signature || "").trim();
-      if (!razorpayOrderId.startsWith("order_") || !razorpayPaymentId.startsWith("pay_") || !razorpaySignature) {
-        return respond({ ok: false, error: "Missing valid Razorpay verification details." }, 400);
-      }
-
-      const verifyResponse = await fetch(VERIFY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          razorpay_order_id: razorpayOrderId,
-          razorpay_payment_id: razorpayPaymentId,
-          razorpay_signature: razorpaySignature
-        })
-      });
-      const verification = await verifyResponse.json().catch(() => ({}));
-      if (!verifyResponse.ok || verification.verified !== true || !verification.checkout) {
-        return respond({ ok: false, error: verification.error || "Razorpay did not confirm a captured payment." }, 400);
-      }
-      buyer = {
-        full_name: verification.checkout.full_name,
-        email: verification.checkout.email,
-        mobile: verification.checkout.mobile,
-        referral_id: verification.checkout.referral_id
-      };
-      packageName = String(verification.checkout.package_name || "").trim();
-      packagePrice = Number(verification.checkout.package_price);
-    } else if (method === "upi") {
+    if (method === "upi") {
       buyer = {
         full_name: body.full_name,
         email: body.email,
@@ -183,12 +151,6 @@ Deno.serve(async (req: Request) => {
       if (duplicateError) throw duplicateError;
       if (duplicateUtr) return respond({ ok: false, error: "This UPI UTR has already been submitted." }, 409);
     }
-    if (method === "razorpay" && razorpayPaymentId) {
-      const { data: duplicatePayment, error: duplicateError } = await admin
-        .from("payment_requests").select("id").eq("razorpay_payment_id", razorpayPaymentId).limit(1).maybeSingle();
-      if (duplicateError) throw duplicateError;
-      if (duplicatePayment) return respond({ ok: true, already_submitted: true, payment_request_id: duplicatePayment.id, pending: true });
-    }
 
     const record = {
       user_id: null,
@@ -201,17 +163,13 @@ Deno.serve(async (req: Request) => {
       package_price: packagePrice,
       amount: packagePrice,
       transaction_id: transactionId,
-      razorpay_order_id: razorpayOrderId,
-      razorpay_payment_id: razorpayPaymentId,
       payment_status: "Pending",
       status: "Pending",
-      admin_note: method === "razorpay"
-        ? "Razorpay captured payment verified server-side; awaiting admin package approval."
-        : "UPI proof submitted; awaiting manual bank/UTR verification.",
+      admin_note: "UPI proof submitted; awaiting manual bank/UTR verification.",
       screenshot_name: screenshotPath,
       screenshot_url: screenshotPath,
       is_deleted: false,
-      payment_method: method === "razorpay" ? "Razorpay" : String(body.payment_method || "UPI")
+      payment_method: "UPI"
     };
 
     const { data: created, error: insertError } = await admin
