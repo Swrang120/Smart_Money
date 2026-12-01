@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
       if (!validBuyer(buyer)) return json({ok:false,error:"Registration details are invalid."},400,origin);
       if (!PRICES[packageName] || amount !== PRICES[packageName]) return json({ok:false,error:"Package amount does not match the selected package."},400,origin);
 
-      const {data:referrer,error:refError}=await db.from("profiles").select("user_id").or("referral_code.eq."+buyer.referral_id+",referral_id.eq."+buyer.referral_id).limit(1).maybeSingle();
+      const {data:referrer,error:refError}=await db.from("profiles").select("user_id").eq("referral_id",buyer.referral_id).limit(1).maybeSingle();
       if(refError) throw refError;
       if(!referrer) return json({ok:false,error:"Referral ID does not exist."},400,origin);
       const redirectUrl = "https://smart-money-learning-platform.web.app/payment.html";
