@@ -73,7 +73,14 @@ Deno.serve(async (req: Request) => {
       const {data:referrer,error:refError}=await db.from("profiles").select("user_id").eq("referral_id",buyer.referral_id).limit(1).maybeSingle();
       if(refError) throw refError;
       if(!referrer) return json({ok:false,error:"Referral ID does not exist."},400,origin);
-      const redirectUrl = "https://smart-money-learning-platform.web.app/payment.html";
+      // Return to the same origin that started checkout so its sessionStorage
+      // checkout state survives the JaduPe redirect. GitHub Pages uses a project path.
+      const redirectOrigin = origin && ALLOWED_ORIGINS.has(origin)
+        ? origin
+        : "https://smart-money-learning-platform.web.app";
+      const redirectUrl = redirectOrigin === "https://swrang120.github.io"
+        ? "https://swrang120.github.io/Smart_Money/payment.html"
+        : redirectOrigin + "/payment.html";
       const created = await jadupe("transactions/create","POST",{
         type:"any",user_name:buyer.full_name,user_email:buyer.email,user_mobile:buyer.mobile,amount,redirect_url:redirectUrl
       });
