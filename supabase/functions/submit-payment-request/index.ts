@@ -8,7 +8,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://smart-money-swrang120.vercel.app",
   "https://smart-money-git-main-swrang120.vercel.app",
   "https://smart-money.wasmer.app",
-  "https://smart-money-learning-platform.web.app"
+  "https://smart-money-learning-platform.web.app",
+  "https://swrang120.github.io"
 ]);
 const corsHeadersFor = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin)
